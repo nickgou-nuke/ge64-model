@@ -1,0 +1,107 @@
+name: Public Verification CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      lean_repo:
+        description: Optional companion Lean 4 repository (owner/repo) for lean4checker
+        required: false
+        default: ""
+      run_gpu:
+        description: Run the dedicated GB10 GPU test lane (requires self-hosted GB10 runner)
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  julia-cpu-smoke:
+    name: Julia CPU Verification Lane (Stdlib-Only, 0 Broken / 0 Skipped)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ge64-model
+        uses: actions/checkout@v4
+
+      - name: Setup Julia
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.10"
+
+      - name: Instantiate stdlib-only environment & run CPU smoke test
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate()'
+          JULIA_SMOKE_CPU_ONLY=1 julia --startup-file=no --project=. test/smoke_cpu.jl
+
+      - name: Run strict CPU test suite (Pkg.test + isolated tests/test_*.jl, 0 broken / 0 skipped)
+        run: |
+          julia --startup-file=no --project=. scripts/run_cpu_tests.jl
+
+  julia-gpu-gb10:
+    name: Julia GB10 GPU Lane (dmrg_env)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_gpu }}
+    runs-on: [self-hosted, gpu, gb10]
+    steps:
+      - name: Checkout ge64-model
+        uses: actions/checkout@v4
+
+      - name: Run dedicated GPU test suite (CUDA + Ozaki2CRT + NuclearTDualityAudit)
+        run: |
+          julia --startup-file=no --project=dmrg_env test/gpu/run_gpu_tests.jl
+
+  lean4-checker:
+    name: Lean 4.36.0 Nuclear Spine & lean4checker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve companion Lean 4 repository
+        id: cfg
+        shell: bash
+        run: |
+          REPO="${{ github.event.inputs.lean_repo || vars.LEAN_REPO }}"
+          echo "lean_repo=${REPO}" >> "$GITHUB_OUTPUT"
+
+      - name: Skip notice when companion Lean repo is not configured
+        if: steps.cfg.outputs.lean_repo == ''
+        run: |
+          echo "No companion Lean 4 repository configured (set vars.LEAN_REPO or dispatch with lean_repo input)."
+
+      - name: Checkout companion Lean 4 repository
+        if: steps.cfg.outputs.lean_repo != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.cfg.outputs.lean_repo }}
+          path: info-geometry-lean
+
+      - name: Install elan
+        if: steps.cfg.outputs.lean_repo != ''
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build nuclear/optimization theorem spine & run lean4checker
+        if: steps.cfg.outputs.lean_repo != ''
+        working-directory: info-geometry-lean
+        run: |
+          lake exe cache get || true
+          TARGETS=(
+            InfoGeometry.Nuclear.DualFAMContourCayleyBridge
+            InfoGeometry.Nuclear.GdrPdrDickeSuperradianceBridge
+            InfoGeometry.Canonical.OzakiIICRTExactness
+            InfoGeometry.OperatorAlgebra.NewtonSchulzClineDrazinBridge
+            InfoGeometry.Analysis.LogDetSelfConcordantBarrier
+            InfoGeometry.Canonical.ParaKahlerMaurerCartanQGT
+          )
+          lake build --wfail "${TARGETS[@]}"
+          lake env lean4checker "${TARGETS[@]}"
+          cat << 'EOF' | lake env lean --stdin
+          import InfoGeometry.Nuclear.DualFAMContourCayleyBridge
+          import InfoGeometry.Nuclear.GdrPdrDickeSuperradianceBridge
+          import InfoGeometry.Canonical.OzakiIICRTExactness
+          import InfoGeometry.OperatorAlgebra.NewtonSchulzClineDrazinBridge
+          import InfoGeometry.Analysis.LogDetSelfConcordantBarrier
+          import InfoGeometry.Canonical.ParaKahlerMaurerCartanQGT
+          #print axioms InfoGeometry.Nuclear.DualFAMContourCayleyBridge.feast_subspace_projector_idem
+          #print axioms InfoGeometry.Nuclear.GdrPdrDickeSuperradianceBridge.kms_free_energy_hasDerivAt_neg_entropy
+          #print axioms InfoGeometry.Canonical.OzakiIICRTExactness.ozaki_ii_crt_exact_recovery
+          #print axioms InfoGeometry.Analysis.LogDetSelfConcordantBarrier.paraKahler_barrier_self_concordant_sq
+          EOF

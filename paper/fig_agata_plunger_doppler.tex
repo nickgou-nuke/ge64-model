@@ -1,0 +1,72 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage{amsmath}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={
+    group size=3 by 1,
+    horizontal sep=0.85cm,
+    yticklabels at=edge left,
+  },
+  width=5.6cm,
+  height=4.8cm,
+  xmin=2052, xmax=2176,
+  ymin=0, ymax=0.142,
+  xlabel={$E_\gamma$ [keV] (AGATA $\theta=35^\circ$)},
+  grid=both,
+  major grid style={gray!22},
+  tick label style={font=\footnotesize},
+  label style={font=\small},
+  title style={font=\small\bfseries},
+  legend style={font=\scriptsize, at={(0.98,0.97)}, anchor=north east, fill=white, fill opacity=0.88, draw=gray!50},
+]
+
+% Panel (a): d = 90 um (7.4 ps) -- exact 10^6-event GEMINI++ 3D convolution
+\nextgroupplot[
+  title={(a) $d = 90\,\mu\mathrm{m}$ ($t_{\mathrm{flight}} \approx 7.4\,$ps)},
+  ylabel={Normalized Intensity $dI/dE_\gamma$ [keV$^{-1}$]},
+]
+\addplot[red!80!black, dashed, very thick] table[x=E_keV, y=I_D1S] {figures/fig5_doppler_90um.dat};
+\addlegendentry{D1S $74.3$\,ps ($9.5\%$)}
+\addplot[blue!80!black, solid, very thick] table[x=E_keV, y=I_QPM] {figures/fig5_doppler_90um.dat};
+\addlegendentry{QPM $20.0$\,ps ($31.0\%$)}
+\addplot[green!55!black, dash pattern=on 4pt off 2pt on 1pt off 2pt, very thick] table[x=E_keV, y=I_std] {figures/fig5_doppler_90um.dat};
+\addlegendentry{\texttt{std} $16.1$\,ps ($36.9\%$)}
+\addplot[orange!85!black, dotted, very thick] table[x=E_keV, y=I_LOI] {figures/fig5_doppler_90um.dat};
+\addlegendentry{\texttt{LOI} $10.7$\,ps ($49.8\%$)}
+\node[anchor=north, font=\scriptsize] at (axis cs:2068,0.138) {unshifted};
+\node[anchor=south, font=\scriptsize] at (axis cs:2137,0.022) {shifted};
+
+% Panel (b): d = 500 um (41 ps)
+\nextgroupplot[
+  title={(b) $d = 500\,\mu\mathrm{m}$ ($t_{\mathrm{flight}} \approx 41\,$ps)},
+]
+\addplot[red!80!black, dashed, very thick] table[x=E_keV, y=I_D1S] {figures/fig5_doppler_500um.dat};
+\addlegendentry{D1S ($42.5\%$)}
+\addplot[blue!80!black, solid, very thick] table[x=E_keV, y=I_QPM] {figures/fig5_doppler_500um.dat};
+\addlegendentry{QPM ($86.9\%$)}
+\addplot[green!55!black, dash pattern=on 4pt off 2pt on 1pt off 2pt, very thick] table[x=E_keV, y=I_std] {figures/fig5_doppler_500um.dat};
+\addlegendentry{\texttt{std} ($92.0\%$)}
+\addplot[orange!85!black, dotted, very thick] table[x=E_keV, y=I_LOI] {figures/fig5_doppler_500um.dat};
+\addlegendentry{\texttt{LOI} ($97.6\%$)}
+
+% Panel (c): d = 1300 um (107 ps)
+\nextgroupplot[
+  title={(c) $d = 1300\,\mu\mathrm{m}$ ($t_{\mathrm{flight}} \approx 107\,$ps)},
+]
+\addplot[red!80!black, dashed, very thick] table[x=E_keV, y=I_D1S] {figures/fig5_doppler_1300um.dat};
+\addlegendentry{D1S ($76.0\%$)}
+\addplot[blue!80!black, solid, very thick] table[x=E_keV, y=I_QPM] {figures/fig5_doppler_1300um.dat};
+\addlegendentry{QPM ($99.4\%$)}
+\addplot[green!55!black, dash pattern=on 4pt off 2pt on 1pt off 2pt, very thick] table[x=E_keV, y=I_std] {figures/fig5_doppler_1300um.dat};
+\addlegendentry{\texttt{std} ($99.8\%$)}
+\addplot[orange!85!black, dotted, very thick] table[x=E_keV, y=I_LOI] {figures/fig5_doppler_1300um.dat};
+\addlegendentry{\texttt{LOI} ($100.0\%$)}
+
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,24 @@
+{
+  "title": "ge64-model & InfoGeometry: Formally Verified Ozaki-II CRT, 3D Relativistic AMP+GCM/RHB, OSp QPM, and AGATA Doppler Tomography Engine",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "description": "Unified nuclear many-body, heavy-ion kinematics, and ARMv9.2/Blackwell GPU numerical linear algebra framework combining Lean 4 (Mathlib v4.36.0) operator-algebraic formalization with Julia/CUDA/C kernels: clean-room ARMv9.2 Cortex-X925 FP64 & SMMLA Ozaki-II CRT GEMM dispatch, GPU Tensor-Core Ozaki-II CRT DGEMM, 3D triaxial/octupole NL3+TMR RHB, OSp(2N|2B) Soloviev QPM, Dikin-Schur self-concordant PDHG constrained PES, CCFULL+GEMINI+++TALYS heavy-ion cascades, ZBL/LSS DSAM/RDDS stopping, EUCLIDES/NEDA acceptance MC, and 3D/4D Sinkhorn-Bregman-Blaugrund Doppler tomography.",
+  "keywords": [
+    "nuclear structure",
+    "Ozaki scheme",
+    "Chinese Remainder Theorem",
+    "INT8 Tensor Cores",
+    "ARMv9.2 Cortex-X925",
+    "Lean 4",
+    "Mathlib",
+    "Relativistic Hartree-Bogoliubov",
+    "3D AMP+GCM",
+    "64Ge",
+    "AGATA Plunger RDDS",
+    "Doppler tomography",
+    "Bregman divergence"
+  ],
+  "notes": "Verified on NVIDIA GB10 DGX Spark (10x Cortex-X925 + 10x Cortex-A725 + Blackwell GB10 GPU): JULIA_PASS=81/81, DUP_COUNT=0, zero-warning 22-page CPC manuscript (cpc_manuscript.pdf), 7-page X925 microkernel paper (x925_ozaki_paper.pdf), and 4-page AGATA Theory Support Addendum (AGATA_Ge64_Theory_Addendum_2026.pdf).",
+  "access_right": "open"
+}

@@ -1,0 +1,87 @@
+// R2 CAS Verification (Singular 4.4.1):
+// 1. Symbolic polynomial identities for sl(2)/sl(3) n_+ root Koszul metric
+//    and determinant of P_beta on Sym(2).
+// 2. Non-commuting matrix algebra proof of Shima-Koszul Riemann curvature
+//    R(U,V)W = -(1/4)[T_U, T_V]W = -(1/4)[[U,V]_Y, W]_Y and sectional curvature trace.
+
+LIB "matrix.lib";
+LIB "linalg.lib";
+
+// 1. Sym(2) quadratic representation P_beta(V) = beta * V * beta
+ring R_cone = 0, (x, y, z, b1, b2), dp;
+matrix B[2][2] = x, z, z, y;
+matrix E1[2][2] = 1, 0, 0, 0;
+matrix E2[2][2] = 0, 0, 0, 1;
+matrix E3[2][2] = 0, 1, 1, 0;
+
+matrix P1 = B * E1 * B;
+matrix P2 = B * E2 * B;
+matrix P3 = B * E3 * B;
+// Represent P_beta in basis (E1, E2, E3) where V = v1*E1 + v2*E2 + v3*E3
+matrix P_mat[3][3] =
+  P1[1,1], P2[1,1], P3[1,1],
+  P1[2,2], P2[2,2], P3[2,2],
+  P1[1,2], P2[1,2], P3[1,2];
+poly detP = det(P_mat);
+poly detB = det(B);
+if (detP - detB^3 != 0) {
+  ERROR("Sym(2) det(P_beta) != det(beta)^3");
+}
+print("[Singular] Sym(2) det(P_beta) = det(beta)^3 PASS");
+
+// 2. sl(3) Cartan-root determinant on n_+
+poly r1 = 2*b1 - b2;
+poly r2 = -b1 + 2*b2;
+poly r3 = b1 + b2;
+// g_{11} * r1^2 * r2^2 * r3^2, etc. (polynomial cleared denominators)
+poly g11_num = 4*r2^2*r3^2 + 1*r1^2*r3^2 + 1*r1^2*r2^2;
+poly g22_num = 1*r2^2*r3^2 + 4*r1^2*r3^2 + 1*r1^2*r2^2;
+poly g12_num = -2*r2^2*r3^2 - 2*r1^2*r3^2 + 1*r1^2*r2^2;
+poly det_g_num = g11_num * g22_num - g12_num^2;
+poly expected_det = 9 * (r1^2 + r2^2 + r3^2) * (r1 * r2 * r3)^2;
+if (det_g_num - expected_det != 0) {
+  ERROR("sl(3) Cartan-root determinant identity failed");
+  quit 1;
+}
+print("[Singular] sl(3) Cartan-root metric determinant polynomial identity PASS");
+
+// 3. Exact matrix-level Sym^+(2) Riemann curvature R(U,V)W = -(1/4)[T_U, T_V]W
+ring R_mat = 0, (u1,u2,u3, v1,v2,v3, w1,w2,w3, y1,y2,y3), dp;
+matrix Y[2][2] = y1, y3, y3, y2;
+matrix U[2][2] = u1, u3, u3, u2;
+matrix V[2][2] = v1, v3, v3, v2;
+matrix W[2][2] = w1, w3, w3, w2;
+matrix Z2[2][2];
+
+// Gamma_A(B) = -(1/2)(A*Y*B + B*Y*A), D_U(Y) = -Y*U*Y
+matrix dU_Y = -Y * U * Y;
+matrix dV_Y = -Y * V * Y;
+matrix dU_GVW = (-1/2) * (V * dU_Y * W + W * dU_Y * V);
+matrix dV_GUW = (-1/2) * (U * dV_Y * W + W * dV_Y * U);
+matrix G_VW = (-1/2) * (V * Y * W + W * Y * V);
+matrix G_UW = (-1/2) * (U * Y * W + W * Y * U);
+matrix G_U_GVW = (-1/2) * (U * Y * G_VW + G_VW * Y * U);
+matrix G_V_GUW = (-1/2) * (V * Y * G_UW + G_UW * Y * V);
+matrix R_frechet = dU_GVW - dV_GUW + G_U_GVW - G_V_GUW;
+
+matrix tw_UV = U * Y * V - V * Y * U;
+matrix R_triple = (-1/4) * (tw_UV * Y * W - W * Y * tw_UV);
+matrix diff_R = R_frechet - R_triple;
+if (diff_R != Z2) {
+  ERROR("Symbolic 2x2 Riemann curvature R_frechet != -(1/4)[[U,V]_Y, W]_Y");
+  quit 1;
+}
+print("[Singular] Symbolic 2x2 Sym^+ R_frechet == -(1/4)[[U,V]_Y, W]_Y PASS");
+
+// Trace identity for sectional curvature at Y = I: Tr((C*V - V*C)*U) = -Tr(C*C) where C = U*V - V*U
+matrix C0 = U * V - V * U;
+matrix LHS_sec = (C0 * V - V * C0) * U;
+matrix RHS_sec = -C0 * C0;
+if (trace(LHS_sec) - trace(RHS_sec) != 0) {
+  ERROR("Sectional curvature trace identity failed");
+  quit 1;
+}
+print("[Singular] Symbolic 2x2 sectional curvature trace identity PASS");
+
+print("R2_VIELBEIN_SINGULAR_ALL_PASS");
+quit;

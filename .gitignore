@@ -1,0 +1,45 @@
+# Compiled binaries and large checkpoints
+*.bin
+*.jls
+*.so
+*.o
+*.exe
+*.wav
+*.wav.bak
+tmp_snapshot_*
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Local Python / Julia environments and scratch workdirs
+dmrg_env/
+ntk_env/
+sdp_env/
+ntk_work/
+ntk_work_*/
+__pycache__/
+*.pyc
+.DS_Store
+
+# External SRIM-2013 coefficient tables (keep README.md tracked)
+data/srim2013/*.DAT
+data/srim2013/*.dat
+
+# Scratch SRIM/demo outputs and inputs
+srim_out_cpu/
+srim_out_gpu/
+srim_output/
+srim_output_gpu/
+srim_recon/
+scripts/demos/runs/
+test_trim.in
+test_trim_small.in
+
+# Release archives
+*.tar.gz

@@ -1,0 +1,27 @@
+InfoGeometry--Ge64 Nuclear Many-Body & Ozaki-II CRT Tensor-Core Suite
+Copyright 2026 InfoGeometry & Ge64-Model Contributors
+
+This software is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Repository & Formal Verification Architecture:
+- Numerical / GB10 Tensor-Core Engine: /home/goutev/ge64-model
+- Companion Lean 4.36.0 Formal Proofs: /home/goutev/repos/info-geometry-lean-v4.36.0
+- Machine-Checked Eight-Lane Epistemic Compiler: epistemic_compile_verify.py
+
+Interaction & Model-Space Provenance:
+1. Ge64_Ca40core_chiEFT.snt:
+   Extracted via NuclearToolkit VS-IMSRG(2) from NN-only chiral-EFT EM500 N3LO
+   (hw_HO = 18.0 MeV, e_max = 4, ZERO 3N forces; 40Ca core, fp + 0g_{9/2}, N = 60,
+   216,336 TBMEs). Because 3N monopole forces are omitted, 0g_{9/2} lies ~18-22 MeV
+   above the pf shell in bare single-particle energies (yielding static HF <n(0g9/2)> = 0
+   and E_x(3-_1) = 22.214 MeV in 3-state octupole GCM as the exact 1 hw NN-only baseline).
+2. Ge64_Ni56core_fpg92.snt:
+   Empirical JUN45 valence interaction (56Ni core, fp + 0g_{9/2}, N = 44), which
+   absorbs 3N monopole shifts phenomenologically to place 3-_1 at ~2.1-3.0 MeV.
+3. Covariant Relativistic Mean-Field (NL3) & Pairing Solvers:
+   Phenomenological NL3 meson-exchange Lagrangian (Lalazissis, Konig, Ring, PRC 55,
+   540 (1997): msig = 508.194, mome = 782.501, mrho = 763.0 MeV, g2 = -10.431 fm^-1,
+   g3 = -28.885), paired either with localized monopole/quadrupole pairing or the
+   finite-range separable Tian-Ma-Ring Gogny-matched kernel (PLB 676, 44 (2009);
+   PRC 79, 064301 (2009): G_TMR = 728.0 MeV*fm^3, a = 0.644 fm).
+   No-sea positive-energy Dirac projection; not an ab initio chiral-EFT solver.

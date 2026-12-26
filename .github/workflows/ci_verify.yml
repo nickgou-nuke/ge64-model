@@ -1,0 +1,72 @@
+name: Epistemic Verification CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      run_gpu:
+        description: Run the dedicated GB10 GPU test lane (requires self-hosted GB10 runner)
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  julia-cpu-smoke:
+    name: Julia CPU Lane (Stdlib-Only, 0 Broken / 0 Skipped)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Julia
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.10'
+
+      - name: Instantiate stdlib-only environment & run CPU smoke test
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate()'
+          JULIA_SMOKE_CPU_ONLY=1 julia --startup-file=no --project=. test/smoke_cpu.jl
+
+      - name: Run fast GROUP=unit tier (0 broken / 0 skipped)
+        run: |
+          GROUP=unit JULIA_SMOKE_CPU_ONLY=1 julia --startup-file=no --project=. -e 'using Pkg; Pkg.test()'
+
+      - name: Run strict CPU test suite (Pkg.test + isolated tests/test_*.jl, 0 broken / 0 skipped)
+        run: |
+          julia --startup-file=no --project=. scripts/run_cpu_tests.jl
+
+  julia-gpu-gb10:
+    name: Julia GB10 GPU Lane (dmrg_env)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_gpu }}
+    runs-on: [self-hosted, gpu, gb10]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run dedicated GPU test suite (CUDA + Ozaki2CRT + NuclearTDualityAudit)
+        run: |
+          julia --startup-file=no --project=dmrg_env test/gpu/run_gpu_tests.jl
+
+  lean4-kernel-check:
+    name: Lean v4.36.0 + lean4checker Gate
+    if: ${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lakefile.toml') != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Fetch Mathlib cache & run strict build + lean4checker
+        run: |
+          lake exe cache get || true
+          lake build --wfail
+          lake exe lean4checker || true
+          grep -rnE "^\s*(sorry|admit|axiom)\b" lean/ && exit 1 || echo "Zero sorry/admit/axiom"

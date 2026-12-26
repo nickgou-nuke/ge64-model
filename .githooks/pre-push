@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Pre-push gate for ge64-model: runs the stdlib-only CPU smoke suite and the
+# strict zero-broken / zero-skipped CPU test lane (`scripts/run_cpu_tests.jl`).
+# Branch-delete pushes are skipped gracefully; all other pushes must pass.
+
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+# Git invokes pre-push with "<local_ref> <local_sha> <remote_ref> <remote_sha>" on stdin.
+# Skip only when every pushed ref update is a branch/tag deletion (all-zero local SHA
+# or "(delete)"). New-branch pushes have a non-zero local SHA and must still be tested.
+if [ ! -t 0 ]; then
+    saw_ref=0
+    has_non_delete=0
+    while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
+        [ -z "${local_ref:-}" ] && continue
+        saw_ref=1
+        if [ "$local_ref" = "(delete)" ] || [[ "${local_sha:-}" =~ ^0+$ ]]; then
+            continue
+        fi
+        has_non_delete=1
+    done
+    if [ "$saw_ref" -eq 1 ] && [ "$has_non_delete" -eq 0 ]; then
+        echo "[pre-push] Branch-delete push detected; skipping CPU test gate."
+        exit 0
+    fi
+fi
+
+if ! command -v julia >/dev/null 2>&1; then
+    echo "[pre-push] ERROR: 'julia' binary not found in PATH." >&2
+    exit 1
+fi
+
+echo "[pre-push] Running CPU smoke check (test/smoke_cpu.jl)..."
+JULIA_SMOKE_CPU_ONLY=1 julia --startup-file=no --project=. test/smoke_cpu.jl
+
+echo "[pre-push] Running strict CPU test lane (scripts/run_cpu_tests.jl)..."
+julia --startup-file=no --project=. scripts/run_cpu_tests.jl
+
+echo "[pre-push] All CPU pre-push checks passed."

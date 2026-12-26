@@ -1,0 +1,19 @@
+# Cover Letter to *Computer Physics Communications*
+
+Dear Editors of *Computer Physics Communications*,
+
+Please find enclosed our manuscript entitled **"Formally Verified Ozaki-II CRT Tensor-Core Emulation and Spectral Peirce Metriplectic Dynamics for Nuclear Many-Body Structure"** for consideration for publication in *Computer Physics Communications*.
+
+In ab initio valence-space nuclear structure and cranked Hartree–Fock–Bogoliubov (CHFB) calculations, standard iterative solvers rely on linear/Broyden density mixing or fixed-reference Thouless coordinates. These schemes routinely violate generalized density idempotency ($\mathcal{R}^2 = \mathcal{R}$), encounter coordinate singularities at Thouless-chart boundaries (Bruhat horizons, $\det U_r \to 0$) during sharp rotational band crossings, and require fragile blocking heuristics to prevent number-parity leakage in odd-mass and odd–odd nuclei.
+
+In this paper, we present an open-source Julia solver (`InfoGeometry--Ge64`) and formally verified operator-algebraic framework that replaces flat-space mixing and local charts with intrinsic geodesic evolution on a Krein super-Grassmannian, integrated with exact shell-model (`KSHELL`) and 4-QN fermionic DMRG (up to Fiedler-ordered and canonical natural-orbital $\chi=384$, reaching `-30.67812 MeV`, $-622.0\text{ keV}$ below spherical and beating the spherical $\chi=384$ baseline already at $\chi=256$) benchmarks on chiral-EFT VS-IMSRG Hamiltonians. Key highlights include:
+
+* **Chart-free, structure-preserving integration:** Exponential Cayley/geodesic updates keep generalized densities strictly on the Bogoliubov manifold ($\|\mathcal{R}^2 - \mathcal{R}\|_F \sim 10^{-13}\text{--}10^{-12}$) across sharp band crossings ($^{64}\mathrm{Ge}$ up to exact $24^+$ termination, $^{72}\mathrm{Kr}$ at $\hbar\omega = 0.60\text{ MeV}$), topologically lock odd–odd number parity on the factorized coset $\mathrm{O}^-(44)/\mathrm{U}(22)\times \mathrm{O}^-(44)/\mathrm{U}(22)$ ($^{64}\mathrm{Ga}$, $P(3,5) = 0.6601$, $E_{\mathrm{PNP}} = -23.815\text{ MeV}$, vs. $P(3,5) = 0$ on unconstrained $\mathrm{SO}(88)/\mathrm{U}(44)$), and introduce an $\mathrm{SO}(3)$-invariant principal-axis Halmos–Kato diagnostic for both rotational crossings and 3D chirality ($^{80}\mathrm{Br}$).
+* **Formal verification & IEEE-754 FP64 tensor-core precision:** The underlying 5-graded para-Kähler (organizing algebraic geometry), Halmos two-projection, and CRT overflow theorems are machine-checked in Lean 4 (`Mathlib v4.36.0`, zero `sorry` or custom axioms), while doubled-real Ozaki-II CRT tensor-core kernels deliver full IEEE-754 FP64 fidelity (`4.31 TFLOPS`, `10.67×` at $N=4096$, `rel_frob = 2.15e-15`) across Fourier particle-number projection sum rules ($|\sum PE - E_{\text{HFB}}| \le 10^{-12}$) and horizon crossings ($\sigma_{\min} \sim 10^{-16}$, quadratic invariants verified to $10^{-31}\text{--}10^{-32}$).
+* **Direct experimental relevance:** Within the same chiral-EFT/JUN45 `.snt` pipeline, exact `KSHELL` diagonalization predicts $B(E3; 3^-_1 \to 0^+_1) = 2267.6\,e^2\text{fm}^6$ ($9.32\text{ W.u.}$, implied $\tau(3^-_1) = 18.05\text{ ps}$) for $^{64}\mathrm{Ge}$, aligning within $3.7\%$ of the $9\text{ W.u.}$ ($2187\,e^2\text{fm}^6$) target estimate of the upcoming AGATA+EUCLIDES+SAURON+Plunger RDDS lifetime proposal while directly quantifying $0f_{7/2}$ core-breaking (`1.5375` holes, $5.67\times$ Full-HO quadrupole boost on $^{40}\mathrm{Ca}$) and proton–neutron pair condensation missed by axial mean-field models ($2.26\text{ W.u.}$).
+
+We believe this integration of differential-geometric many-body algorithms, machine-checked Lean 4 verification, and IEEE-754-faithful GPU tensor-core emulation fits squarely within the scope of *Computer Physics Communications*. All authors have approved the manuscript, and it is not under consideration elsewhere.
+
+Sincerely,  
+[Author Name(s)]  
+[Affiliation(s)]

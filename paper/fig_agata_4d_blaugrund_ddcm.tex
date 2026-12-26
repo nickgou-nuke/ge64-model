@@ -1,0 +1,84 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage{amsmath}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={
+    group size=2 by 1,
+    horizontal sep=2.2cm,
+  },
+  width=6.6cm,
+  height=5.3cm,
+  tick label style={font=\footnotesize},
+  label style={font=\small},
+  title style={font=\small\bfseries},
+]
+
+% Panel (a): Causal-cone (v1, v2) joint slowing-down density
+\nextgroupplot[
+  title={(a) Causal-Cone Reconstructed $f(\beta_1,\beta_2)$},
+  xlabel={Feeder speed $\beta_1 = v_1/c$},
+  ylabel={Daughter speed $\beta_2 = v_2/c$},
+  xmin=-0.001, xmax=0.051,
+  ymin=-0.001, ymax=0.051,
+  xtick={0,0.01,0.02,0.03,0.04,0.05},
+  ytick={0,0.01,0.02,0.03,0.04,0.05},
+  scaled ticks=false,
+  xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  enlargelimits=false,
+  colorbar,
+  colorbar style={
+    width=0.25cm,
+    tick label style={font=\scriptsize},
+    title={$f/f_{\max}$},
+    title style={font=\scriptsize},
+  },
+  colormap/viridis,
+  point meta min=0,
+  point meta max=0.25,
+]
+\addplot[
+  matrix plot*,
+  mesh/cols=31,
+  mesh/rows=31,
+  mesh/ordering=colwise,
+  point meta=explicit,
+] table[x=v1, y=v2, meta=f_norm] {figures/fig_4d_cone.dat};
+\draw[white, dashed, thick] (axis cs:0,0) -- (axis cs:0.05,0.05);
+\node[white, anchor=south east, font=\scriptsize\bfseries] at (axis cs:0.028,0.035) {Forbidden ($\beta_2 > \beta_1$): $f\equiv 0$};
+\node[white, anchor=west, font=\scriptsize] at (axis cs:0.003,0.045) {Causal bound $\beta_2 = \beta_1$};
+
+% Panel (b): Semi-log Blaugrund pushforward decay curve P(Delta t)
+\nextgroupplot[
+  title={(b) Blaugrund--DDCM Pushforward $P(\Delta t)$},
+  xlabel={Inter-emission flight time $\Delta t = T(\beta_2)-T(\beta_1)$ [ps]},
+  ylabel={Normalized yield $P(\Delta t)/P_0$},
+  ymode=log,
+  xmin=0.08, xmax=0.48,
+  ymin=0.48, ymax=1.08,
+  grid=both,
+  major grid style={gray!22},
+  legend style={
+    font=\scriptsize,
+    at={(0.03,0.04)},
+    anchor=south west,
+    fill=white,
+    fill opacity=0.90,
+    draw=gray!50,
+  },
+]
+\addplot[blue!80!black, mark=*, very thick] table[x=t_ps, y=P_rec] {figures/fig_4d_decay.dat};
+\addlegendentry{4D Tomo ($\hat{\tau}_2 = 0.594 / 0.628\,$ps)}
+\addplot[green!55!black, mark=none, dashed, very thick] table[x=t_ps, y=P_true] {figures/fig_4d_decay.dat};
+\addlegendentry{True $\tau_2 = 0.612\,$ps}
+\addplot[red!75!black, mark=none, dotted, very thick] table[x=t_ps, y=P_ungated_bateman] {figures/fig_4d_decay.dat};
+\addlegendentry{Ungated Bateman ($\tau_{\mathrm{eff}} = 0.862\,$ps, $+40.8\%$)}
+
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

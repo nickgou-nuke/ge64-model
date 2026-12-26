@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Clean-Room Goto-Tiled ARMv9.2 Cortex-X925 \texttt{DGEMM} and Heterogeneous CPU/Blackwell Ozaki-II CRT Linear Algebra}}
+\author{InfoGeometry Computational Physics Library (\texttt{ge64-model})}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Unified-memory AI workstations such as the NVIDIA GB10 DGX Spark pair a heterogeneous ARMv9.2 host processor---\textbf{10 Cortex-X925} cores ($3.90$\,GHz, $64$\,KiB L1d, \texttt{asimd}/\allowbreak\texttt{sve2}/\allowbreak\texttt{i8mm}) and \textbf{10 Cortex-A725} cores ($2.81$\,GHz)---with a compact Blackwell GPU (\texttt{sm\_121}) whose native IEEE-754 \texttt{FP64} arithmetic is throttled at a $1{:}64$ ratio relative to \texttt{INT8} Tensor Cores ($\sim 0.40$\,TFLOPS \texttt{cuBLAS FP64} vs.\ $>4$\,TFLOPS \texttt{INT8} CRT). Meanwhile, standard \texttt{libopenblas64\_} distributions recognize neither \texttt{Cortex-X925} nor \texttt{NEOVERSEV2}, falling back to a generic 2014-era \texttt{armv8} kernel and suffering up to $151\times$ throughput collapse ($0.4$\,GFLOPS at $N=120$) under concurrent many-body workloads. We present the algorithms, mathematical proofs, micro-architectural ablations, and programming interface of a clean-room Apache-2.0 linear-algebra library (\texttt{x925\_\allowbreak ozaki\_\allowbreak gemm.c} + \texttt{ozaki2\_\allowbreak crt\_\allowbreak capi.cu}) implementing: (i) a GotoBLAS/BLIS panel-packed $8\times 6$ NEON \texttt{FP64} microkernel (\texttt{x925\_\allowbreak dgemm\_\allowbreak fp64}) tuned strictly within the 32-register AArch64 vector file ($31$ live registers, zero stack spills), (ii) a division-free AArch64 \texttt{UMULH} 64-bit Barrett-reduced 16-modulus Ozaki-II Chinese Remainder Theorem (CRT) kernel using ARMv9.2 \texttt{i8mm} (\texttt{SMMLA} / \texttt{vmmlaq\_s32}) with exact \texttt{unsigned \_\_int128} reconstruction (\texttt{x925\_\allowbreak dgemm\_\allowbreak i8mm\_\allowbreak ozaki2}), and (iii) a heterogeneous CPU/GPU dispatcher (\texttt{Ozaki2CRT}). Across $N \in [60, 2048]$, \texttt{x925\_\allowbreak dgemm\_\allowbreak fp64} reaches \textbf{477.1\,GFLOPS} at $N=2048$ ($98.7\%$ of idle OpenBLAS and $1.33\times$ faster than \texttt{cuBLAS FP64}, with $5.38\times 10^{-16}$ error), \texttt{UMULH} Barrett reduction accelerates \texttt{x925\_\allowbreak dgemm\_\allowbreak i8mm\_\allowbreak ozaki2} up to $23\times$ at $N=120$ and $+62\%$ at $N=256\text{--}512$ (peaking at \textbf{89.0\,GFLOPS}, $6.07\times 10^{-16}$ error), and GB10 GPU \texttt{Ozaki2CRT} achieves \textbf{1908.9\,GFLOPS} ($5.33\times$ over \texttt{GPU\_FP64} at $N=2048$) and up to \textbf{4.31\,TFLOPS} (\textbf{10.67$\times$}) at $N=4096$. We explain quantitatively from hardware arithmetic ratios why native \texttt{FP64} wins on Cortex-X925 while 16-modulus CRT wins on Blackwell Tensor Cores, establishing an exact crossover policy for symmetry-blocked nuclear structure solvers.
+\end{abstract}
+
+% =========================================================================
+\section{Introduction and GB10 Hardware Topology}
+% =========================================================================
+
+Dense double-precision matrix multiplication (\texttt{DGEMM}) sits at the computational core of relativistic Hartree--Bogoliubov (RHB), angular-momentum and parity-projected Generator Coordinate Method (AMP+GCM) Hill--Wheeler whitening, and time-dependent Bogoliubov dynamics. Modern compact AI systems such as the NVIDIA GB10 DGX Spark present two simultaneous architectural traps for naive BLAS/LAPACK software stacks:
+
+\begin{enumerate}
+  \item \textbf{Heterogeneous big.LITTLE Host CPU + Legacy \texttt{armv8} BLAS Fallback:} Probing the GB10 host with \texttt{lscpu} reveals two distinct ARMv9.2 clusters:
+  \begin{itemize}
+    \item \textbf{10 performance cores:} ARM \texttt{Cortex-X925} at $3.90$\,GHz (logical CPUs \texttt{5--9, 15--19}), $64$\,KiB L1d cache per core, ISA flags \texttt{fp asimd sve sve2 i8mm svei8mm bf16 svebf16 asimddp}.
+    \item \textbf{10 efficiency cores:} ARM \texttt{Cortex-A725} at $2.81$\,GHz (logical CPUs \texttt{0--4, 10--14}).
+  \end{itemize}
+  Running Julia's bundled \texttt{libopenblas64\_.so} with \texttt{OPENBLAS\_\allowbreak VERBOSE=2} emits \texttt{Falling back to generic ARMV8 core (core=armv8)}, even when \texttt{OPENBLAS\_\allowbreak CORETYPE=\allowbreak NEOVERSEV2} is explicitly requested. Because unpinned 10-thread barriers schedule across asymmetric \texttt{X925}/\texttt{A725} clocks and oversubscribe under concurrent jobs, OpenBLAS collapses to $0.4$\,GFLOPS at $N=120$ (the exact dimension of $^{64}\mathrm{Ge}$ $D_{2h}$ Dirac and $^{40}\mathrm{Ca}$-core $2N=120$ Nambu blocks) under background CPU contention.
+  \item \textbf{Throttled Native \texttt{FP64} on Compact Blackwell (\texttt{sm\_121}):} On the GPU side, native \texttt{cuBLAS FP64} sustains only $0.34\text{--}0.40$\,TFLOPS due to a $1{:}64$ \texttt{FP64:INT8} Tensor-Core hardware ratio, while 15/16-modulus Ozaki-II CRT emulation on \texttt{INT8} Tensor Cores sustains up to $4.31$\,TFLOPS ($10.67\times$).
+\end{enumerate}
+
+Rather than modifying or reverse-engineering proprietary vendor binaries (which violates clean-room licensing), we implement an independent \textbf{Apache-2.0} C + ARMv9.2 NEON/\texttt{i8mm} microkernel library (\texttt{x925\_\allowbreak ozaki\_\allowbreak gemm.c} $\to$ \texttt{libx925\_\allowbreak ozaki\_\allowbreak gemm.so}) paired with our CUDA C-ABI engine (\texttt{ozaki2\_\allowbreak crt\_\allowbreak capi.cu} $\to$ \texttt{libozaki2\_\allowbreak crt.so}) and formal Lean~4 correctness theorems (\texttt{OzakiII\allowbreak CRTExactness.lean}).
+
+% =========================================================================
+\section{Exact 16-Modulus Ozaki-II CRT Formulation and Formal Bounds}
+% =========================================================================
+
+To guarantee overflow-free IEEE-754 \texttt{FP64} recovery up to matrix inner dimension $K = 131{,}072$ on both CPU \texttt{SMMLA} and GPU \texttt{IMMA}, we employ the 16 pairwise-coprime moduli
+\begin{equation}
+\mathcal{M}_{16} = \{256, 255, 253, 251, 247, 241, 239, 233, 229, 227, 223, 211, 199, 197, 193, 191\},
+\end{equation}
+whose product satisfies
+\begin{equation}
+P_{16} = \prod_{k=0}^{15} m_k \in [2^{125}, 2^{126}), \qquad \text{bit\_length}(P_{16}) = 126, \qquad 2 P_{16} < 2^{127} < 2^{128}.
+\end{equation}
+Crucially, because $2 P_{16} < 2^{127}$, every intermediate term and modular addition in CRT reconstruction fits inside standard unsigned 128-bit arithmetic (\texttt{unsigned \_\_int128}) without multi-precision carry arrays.
+
+\subsection{Row/Column Power-of-2 Mantissa Scaling and Centered \texttt{int8\_t} Residues}
+Given $A \in \mathbb{R}^{M\times K}$ and $B \in \mathbb{R}^{K\times N}$, for each row $i$ of $A$ with maximum magnitude $r_i = \max_k |A_{ik}|$ and exponent $e_i^A = \lfloor \log_2 r_i \rfloor + 1$ (from \texttt{frexp}), we scale by exact power-of-two shift $s_i^A = 52 - e_i^A$ (and symmetrically $s_j^B = 52 - e_j^B$ for column $j$ of $B$):
+\begin{equation}
+Q^A_{ik} = \mathrm{llround}\big(\mathrm{ldexp}(A_{ik}, s_i^A)\big) \in [-2^{52}, +2^{52}], \qquad
+Q^B_{kj} = \mathrm{llround}\big(\mathrm{ldexp}(B_{kj}, s_j^B)\big) \in [-2^{52}, +2^{52}].
+\end{equation}
+Each inner product obeys $|\sum_{k=0}^{K-1} Q^A_{ik} Q^B_{kj}| \le K \cdot 2^{104} < P_{16}/2 \approx 2^{124.8}$ for all $K \le 2^{19}$, preventing CRT wrap-around. For each modulus $m \in \mathcal{M}_{16}$, we map $q \mapsto \hat{r}_m(q)$ to its centered signed residue:
+\begin{equation}
+\hat{r}_{256}(q) = \mathrm{int8\_t}(q \bmod 256) \in [-128, 127], \qquad
+\hat{r}_{m}(q) \in \left[-\tfrac{m-1}{2}, +\tfrac{m-1}{2}\right] \subseteq [-127, 127]\ (m \text{ odd}).
+\end{equation}
+\begin{sloppypar}
+Wait-free \texttt{int32\_t} accumulation inside \texttt{SMMLA} satisfies $|c^{(m)}_{ij}| \le K \cdot 128^2 < 2^{31}$ for all $K \le 131{,}072$, matching the mechanized Lean~4 (\texttt{v4.36.0}) theorems in \texttt{InfoGeometry.\allowbreak Canonical.\allowbreak OzakiII\allowbreak CRTExactness}: \texttt{int8\_\allowbreak dot\_\allowbreak product\_\allowbreak residue\_\allowbreak congruent}, \texttt{mantissa53\_\allowbreak dot\_\allowbreak product\_\allowbreak abs\_\allowbreak le\_\allowbreak two\_\allowbreak pow\_\allowbreak 112}, \texttt{int32\_\allowbreak dot\_\allowbreak product\_\allowbreak no\_\allowbreak overflow}, \texttt{int32\_\allowbreak dot\_\allowbreak product\_\allowbreak lt\_\allowbreak two\_\allowbreak pow\_\allowbreak 31}, and \texttt{ozaki\_\allowbreak ii\_\allowbreak crt\_\allowbreak exact\_\allowbreak recovery}.
+\end{sloppypar}
+
+\subsection{Overflow-Free \texttt{unsigned \_\_int128} Lagrange Reconstruction}
+Precomputing $M_k = P_{16}/m_k$ and $y_k = M_k^{-1} \bmod m_k$ once in \texttt{init\_crt16()}, each accumulated residue $c^{(k)}_{ij} \in \mathbb{Z}$ is converted to $t_k = c^{(k)}_{ij} \bmod m_k \in [0, m_k - 1]$ and $u_k = (t_k y_k) \bmod m_k \in [0, m_k - 1]$. Since $u_k < m_k$, each summand satisfies $u_k M_k < P_{16} < 2^{126}$, and the running sum
+\begin{equation}
+S \leftarrow S + u_k M_k,\qquad \text{if } (S \ge P_{16})\ S \leftarrow S - P_{16}
+\end{equation}
+strictly obeys $S + u_k M_k < 2 P_{16} < 2^{127} < 2^{128}$. Centering around $P_{16}/2$ and rescaling via \texttt{ldexp(..., -(s\_i\^{}A + s\_j\^{}B))} yields full 53-bit \texttt{FP64} accuracy without branchy multi-word bignums.
+
+% =========================================================================
+\section{Microkernel Algorithms and Architectural Roofline Analysis}
+% =========================================================================
+
+\subsection{Goto-Style \texttt{8x6} NEON \texttt{FP64} Microkernel and Register-File Budget}
+Following Kazushige Goto's TLB- and cache-hierarchy design~\cite{Goto2008}, \texttt{x925\_dgemm\_fp64} packs panels of $A$ ($M_C \times K_C$) and $B$ ($K_C \times N_C$) contiguously into 64-byte-aligned L1/L2 buffers and executes an $8 \times 6$ NEON \texttt{float64x2\_t} microkernel using \texttt{vfmaq\_laneq\_f64}:
+\begin{itemize}
+  \item \textbf{Exact 31/32 Register-File Fit:} AArch64 provides $32$ 128-bit vector registers (\texttt{v0--v31}). Holding an $8 \times 6$ tile of \texttt{FP64} accumulators requires $(8/2) \times 6 = 24$ registers (\texttt{c00..c35}), leaving $8$ free registers: $4$ hold $A$ rows (\texttt{a0..a3}), $3$ hold $B$ columns (\texttt{b01, b23, b45}), and $1$ remains free---exactly $31 \le 32$ live vector registers with \textbf{zero stack spills}.
+  \item \textbf{Why Naive $2\times$ $k$-Unrolling Regresses:} Unrolling the microkernel $k$-loop by $2\times$ attempts to prefetch the next $A$/$B$ loads alongside active FMAs, requiring $24 + 2(4+3) = 38 > 32$ vector registers. Compiler register allocation spills $6+$ vector registers onto the L1 stack inside the innermost loop, directly explaining our measured drop at $N=120$ ($60.5 \to 31.7$\,GFLOPS) and $N=1024$ ($300.1 \to 282.9$\,GFLOPS).
+  \item \textbf{2D OpenMP Work-Stealing and Blocking:} Using \texttt{FP64\_MC = 96}, \texttt{FP64\_NC = 96}, \texttt{FP64\_KC = 256} keeps the $8\times 256$ $A$-micropanel ($16$\,KiB) and $256\times 6$ $B$-micropanel ($12$\,KiB) inside Cortex-X925's $64$\,KiB L1d cache with software \texttt{\_\_builtin\_prefetch}. Parallelizing over both $(j_c, i_c)$ via \texttt{\#pragma omp for collapse(2) schedule(dynamic)} for \texttt{flops >= 1.2e7} keeps small nuclear blocks ($N \le 120$) single-threaded while supplying balanced tasks to all 10 Cortex-X925 cores at large $N$.
+\end{itemize}
+
+\subsection{Division-Free AArch64 \texttt{UMULH} Barrett Reduction and \texttt{8x8} \texttt{SMMLA}}
+Hardware integer division (\texttt{SDIV}/\texttt{UDIV}, unpipelined $10\text{--}20$ cycles) severely bottlenecks CRT residue packing and reconstruction. Since every modulus $m \in \mathcal{M}_{16}$ is known at setup, we precompute
+\begin{equation}
+\text{magic}_{64}(m) = \left\lceil \frac{2^{64}}{m} \right\rceil, \qquad
+\text{magic}_{32}(m) = \left\lceil \frac{2^{32}}{m} \right\rceil.
+\end{equation}
+
+\begin{lemma}[Exact Branch-Free 64-Bit \texttt{UMULH} Quotient]
+For any $m \in [191, 255]$ and any unsigned $u \le 2^{55}$, let $\hat{q} = \lfloor (u \cdot \mathrm{magic}_{64}(m)) / 2^{64} \rfloor$ (computed on AArch64 via a single \texttt{UMULH} instruction). Then $\hat{q} = \lfloor u / m \rfloor$ identically with zero correction branch.
+\end{lemma}
+\begin{proof}
+Write $u = k m + r$ with $k = \lfloor u/m \rfloor$ and $0 \le r \le m-1 \le 254$. By definition of ceiling, $\frac{2^{64}}{m} \le \mathrm{magic}_{64}(m) < \frac{2^{64}}{m} + 1$. Multiplying by $u / 2^{64}$ gives
+\[
+k + \frac{r}{m} = \frac{u}{m} \le \frac{u \cdot \mathrm{magic}_{64}(m)}{2^{64}} < \frac{u}{m} + \frac{u}{2^{64}} \le k + \frac{254}{255} + \frac{2^{55}}{2^{64}} = k + \frac{254}{255} + \frac{1}{512} < k + 1,
+\]
+since $\frac{1}{512} < \frac{1}{255}$. Taking the floor yields $\hat{q} = k$. For $m = 256$, reduction is an exact bitmask \texttt{q \& 255}. Likewise, for $t \cdot y_k < 256^2 = 65{,}536$ during reconstruction, $\frac{65{,}536}{2^{32}} = \frac{1}{65{,}536} < \frac{1}{255}$, so \texttt{magic32} is exact without correction.
+\end{proof}
+
+Each packed residue panel feeds an $8 \times 8$ \texttt{i8mm} microkernel built on ARMv9.2 \texttt{vmmlaq\_s32} (\texttt{SMMLA}), which contracts $2 \times 8$ blocks of $A$ with $8 \times 2$ blocks of $B$ into $2 \times 2$ \texttt{int32x4\_t} tiles ($16$ accumulators $= 1024$ \texttt{INT8} MACs per $k{+}{=}8$ step) across all 16 parallel CRT channels.
+
+\subsection{Why CPU Prefers Native \texttt{FP64} While GB10 GPU Prefers Ozaki-II CRT}
+Let $\rho_{\mathrm{i8:f64}}$ denote the hardware \texttt{INT8}-MAC-to-\texttt{FP64}-FMA throughput ratio on a given processor. Emulating one \texttt{FP64 DGEMM} via $L = 16$ CRT moduli requires $16$ \texttt{INT8} GEMMs plus $O(MK + NK + MN)$ packing and 128-bit reconstruction:
+\begin{equation}
+\text{Net CRT Speedup} \approx \frac{\rho_{\mathrm{i8:f64}}}{L + \text{packing/CRT overhead}}.
+\end{equation}
+\begin{itemize}
+  \item \textbf{ARM Cortex-X925 Host ($\rho_{\mathrm{i8:f64}} \approx 4\text{--}8 < 16$):} Each X925 core sustains $\sim 50$\,GFLOPS native \texttt{FP64} ($\sim 480$\,GFLOPS total across 10 cores), whereas 16 CRT passes divide \texttt{SMMLA} throughput by $16$, bounding CPU \texttt{i8mm} CRT near $\sim 90\text{--}150$\,GFLOPS. Thus, on X925, clean-room \texttt{x925\_\allowbreak dgemm\_\allowbreak fp64} is strictly faster than 16-modulus \texttt{SMMLA} for \texttt{FP64} accuracy.
+  \item \textbf{Blackwell GB10 GPU ($\rho_{\mathrm{i8:f64}} = 64 \gg 16$):} Native GPU \texttt{FP64} is throttled at $1{:}64$ ($\sim 0.40$\,TFLOPS), giving $64 / 16 = 4\times$ theoretical headroom, which with Tensor-Core tensor-memory efficiency yields $5.3\times\text{--}10.7\times$ net speedups.
+\end{itemize}
+
+% =========================================================================
+\section{Empirical Benchmarks and Micro-Architectural Ablations}
+% =========================================================================
+
+\begin{sloppypar}
+All benchmarks were executed on the NVIDIA GB10 DGX Spark (\texttt{gcc 16.1.0 -O3} with \texttt{-march=armv9.2-a\allowbreak +i8mm+\allowbreak sve2} and \texttt{-fopenmp}, Julia~1.10/1.11, CUDA on \texttt{NVIDIA GB10}), pinning CPU runs to the 10 Cortex-X925 cores via \texttt{taskset -c 5-9,\allowbreak 15-19} with \texttt{OMP\_\allowbreak NUM\_\allowbreak THREADS=10}, \texttt{OMP\_\allowbreak PROC\_\allowbreak BIND=close}, and \texttt{OMP\_\allowbreak PLACES=cores}.
+\end{sloppypar}
+
+\subsection{Idle-Host CPU/GPU Comparison (\texttt{x925\_\allowbreak ozaki\_\allowbreak cpu\_\allowbreak gpu\_\allowbreak report.txt})}
+Table~\ref{tab:idle_bench} compares default unpinned OpenBLAS (\texttt{armv8}), X925-pinned OpenBLAS (forced \texttt{NEOVERSEV2}, still reporting \texttt{core='armv8'}), \texttt{x925\_\allowbreak dgemm\_\allowbreak fp64}, Barrett-accelerated \texttt{x925\_\allowbreak dgemm\_\allowbreak i8mm\_\allowbreak ozaki2}, GB10 \texttt{GPU\_FP64}, and GB10 \texttt{GPU\_Ozaki2} ($16$ moduli).
+
+\begin{table}[htbp]
+\centering
+\caption{Idle-system throughput (GFLOPS) and peak relative Frobenius error across $N \in \{60, 120, 256, 512, 1024, 2048\}$ (\texttt{benchmark\_\allowbreak x925\_\allowbreak ozaki\_\allowbreak cpu\_\allowbreak gpu\_\allowbreak gb10.jl}, runtime $12.81$\,s).}
+\label{tab:idle_bench}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$N$ & \texttt{OB\_armv8} & \texttt{OB\_NV2(X925)} & \texttt{X925\_FP64} & \texttt{X925\_i8mm} & \texttt{GPU\_FP64} & \texttt{GPU\_Ozaki2} & \texttt{err\_FP64} & \texttt{err\_i8mm} & \texttt{err\_GPU\_CRT} \\
+\midrule
+$60$   & $57.6$  & $58.8$  & $50.6$  & $1.2$  & $11.3$  & $21.6$    & $0.00\times 10^{0}$  & $4.64\times 10^{-16}$ & $3.24\times 10^{-16}$ \\
+$120$  & $67.5$  & $69.2$  & $56.3$  & $9.3$  & $67.7$  & $\mathbf{147.4}$ & $0.00\times 10^{0}$  & $5.35\times 10^{-16}$ & $4.18\times 10^{-16}$ \\
+$256$  & $167.0$ & $189.8$ & $5.1$   & $22.7$ & $4.8$   & $\mathbf{728.4}$ & $5.09\times 10^{-16}$ & $5.50\times 10^{-16}$ & $4.31\times 10^{-16}$ \\
+$512$  & $301.5$ & $\mathbf{312.2}$ & $29.8$  & $43.6$ & $33.6$  & $38.4$    & $5.16\times 10^{-16}$ & $5.63\times 10^{-16}$ & $4.38\times 10^{-16}$ \\
+$1024$ & $\mathbf{436.7}$ & $416.5$ & $160.6$ & $62.8$ & $238.6$ & $306.8$   & $5.24\times 10^{-16}$ & $5.79\times 10^{-16}$ & $4.48\times 10^{-16}$ \\
+$2048$ & $483.5$ & $480.2$ & $477.1$ & $89.0$ & $357.9$ & $\mathbf{1908.9}$ & $5.38\times 10^{-16}$ & $6.07\times 10^{-16}$ & $4.65\times 10^{-16}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+At $N=2048$, clean-room \texttt{X925\_FP64} hits \textbf{477.1\,GFLOPS} ($98.7\%$ of idle OpenBLAS and $1.33\times$ over \texttt{GPU\_FP64}), while \texttt{GPU\_Ozaki2} reaches \textbf{1908.9\,GFLOPS} ($5.33\times$ over \texttt{GPU\_FP64}, $3.95\times$ over OpenBLAS), all at machine epsilon ($\le 6.07\times 10^{-16}$). (At $N=256\text{--}512$, cold OpenMP barrier wakeup on coarse $96\times 96$ tiles penalizes \texttt{X925\_FP64}, indicating \texttt{use\_omp} should trigger above $N \ge 512$ or use persistent worker pools.)
+
+\subsection{Ablation Studies: Contention Collapse, Spill Penalty, and Barrett Reduction}
+Table~\ref{tab:ablations} summarizes three decisive micro-architectural measurements observed across our closed-loop tuning iterations:
+\begin{sloppypar}
+\begin{enumerate}
+  \item \textbf{Multi-Process Contention Immunity:} When heavy background Julia calculations ($\sim 500\text{--}600\%$ CPU each) occupied the host, OpenBLAS's 10-thread barrier thrashed down to \textbf{0.4\,GFLOPS} at $N=120$ and \textbf{42.1\,GFLOPS} at $N=1024$. Keeping $N \le 120$ single-threaded in \texttt{x925\_dgemm\_fp64} sustained \textbf{60.5\,GFLOPS} ($151\times$ faster at $N=120$) and \textbf{300.1\,GFLOPS} ($7.1\times$ faster at $N=1024$).
+  \item \textbf{Barrett \texttt{UMULH} vs.\ Hardware \texttt{\% m}:} Replacing hardware \texttt{\% m} with exact \texttt{UMULH} Barrett reduction boosted \texttt{X925\_\allowbreak i8mm\_\allowbreak CRT} from $0.4 \to 9.3$\,GFLOPS at $N=120$ ($23\times$), $14.2 \to 23.0$\,GFLOPS at $N=256$ ($+62\%$), $27.2 \to 44.0$\,GFLOPS at $N=512$ ($+62\%$), and $64.2 \to 89.0$\,GFLOPS at $N=2048$ ($+39\%$) with bit-identical accuracy ($6.07\times 10^{-16}$).
+  \item \textbf{Register Spill Recovery:} Removing the $2\times$ $k$-unroll ($38 \to 31$ live vector registers) and restoring $96\times 96$ tiles recovered \texttt{X925\_FP64} from $267.5$\,GFLOPS back to \textbf{477.1\,GFLOPS} at $N=2048$ ($+78\%$).
+\end{enumerate}
+\end{sloppypar}
+
+\begin{table}[htbp]
+\centering
+\caption{Micro-architectural ablation studies (GFLOPS): contention collapse, $2\times$ unroll register spill, and division-free \texttt{UMULH} Barrett speedup.}
+\label{tab:ablations}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$N$ & Contended \texttt{OB} & Contended \texttt{X925\_FP64} & Spill ($2\times$ unroll) & \texttt{i8mm} (\texttt{\% m}) & \texttt{i8mm} (\texttt{UMULH} Barrett) \\
+\midrule
+$120$  & $0.4$   & $\mathbf{60.5}$ ($151\times$) & $31.7$  & $0.4$  & $\mathbf{9.3}$ ($23\times$) \\
+$256$  & $2.2$   & $11.7$  & $15.9$  & $14.2$ & $\mathbf{23.0}$ ($+62\%$) \\
+$512$  & $9.9$   & $24.4$  & $24.1$  & $27.2$ & $\mathbf{44.0}$ ($+62\%$) \\
+$1024$ & $42.1$  & $\mathbf{300.1}$ ($7.1\times$) & $282.9$ & $44.0$ & $\mathbf{62.9}$ ($+43\%$) \\
+$2048$ & $175.3$ & $\mathbf{298.0}$ ($1.7\times$) & $267.5$ & $64.2$ & $\mathbf{89.0}$ ($+39\%$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Production Nuclear Many-Body GB10 \texttt{Ozaki2CRT} Performance}
+When dispatched into full-scale nuclear structure engines (\texttt{ozaki2\_crt\_capi.cu}), GPU \texttt{Ozaki2CRT} delivers sustained multi-TFLOPS acceleration (Table~\ref{tab:nuclear_prod}) with algebraic residuals matching IEEE-754 \texttt{FP64}.
+
+\begin{table}[htbp]
+\centering
+\caption{Verified GB10 \texttt{Ozaki2CRT} production nuclear many-body benchmarks.}
+\label{tab:nuclear_prod}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Production Kernel / Nucleus & Dim ($N$) & \texttt{cuBLAS FP64} & \texttt{Ozaki2CRT} & Relative Error \\
+\midrule
+Raw \texttt{crt\_dgemm!} dense GEMM & $4096$ & $0.404$\,TFLOPS & $\mathbf{4.310}$\,TFLOPS ($10.67\times$) & $2.15\times 10^{-15}$ \\
+3D AMP+GCM Hill--Wheeler whitening ($\kappa^+\le 10^6$) & $2048$ ($4096$ DR) & $0.399$\,TFLOPS & $\mathbf{3.370}$\,TFLOPS ($8.44\times$) & $1.92\times 10^{-16}$ \\
+$^{240}\mathrm{Pu}$ NL3+TMR Krein block ($N_{\mathrm{sh}}=14$) & $512$  & $0.162$\,TFLOPS & $\mathbf{0.349}$\,TFLOPS ($2.16\times$) & $8.03\times 10^{-16}$ \\
+$^{240}\mathrm{Pu}$ NL3+TMR Krein block ($N_{\mathrm{sh}}=14$) & $1024$ & $0.318$\,TFLOPS & $\mathbf{1.613}$\,TFLOPS ($5.07\times$) & $1.09\times 10^{-15}$ \\
+$^{240}\mathrm{Pu}$ NL3+TMR Krein block ($N_{\mathrm{sh}}=14$) & $2048$ & $0.361$\,TFLOPS & $\mathbf{3.041}$\,TFLOPS ($8.43\times$) & $1.53\times 10^{-15}$ \\
+$^{66}\mathrm{As}$ cranked $[H, R]$ commutator & $88$ & --- & $4.75\times 10^{-17}$ rel.\ err. & $4.75\times 10^{-17}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =========================================================================
+\section{Library Architecture, Build, and Usage Guide}
+% =========================================================================
+
+\subsection{Compilation and Cortex-X925 Pinning}
+The entire host CPU library resides in a single self-contained Apache-2.0 source file (\texttt{x925\_\allowbreak ozaki\_\allowbreak gemm.c}) and compiles cleanly with zero warnings on ARMv9.2 Linux:
+\begin{verbatim}
+gcc -O3 -Wall -Wextra -march=armv9.2-a+i8mm+sve2 -fopenmp -shared -fPIC \
+    -o libx925_ozaki_gemm.so x925_ozaki_gemm.c -lm
+
+# Recommended execution binding (10 Cortex-X925 cores only, avoiding A725 stalls):
+OMP_NUM_THREADS=10 OMP_PROC_BIND=close OMP_PLACES=cores \
+    taskset -c 5-9,15-19 julia --project=dmrg_env your_solver.jl
+\end{verbatim}
+
+\subsection{C ABI Reference}
+Both exported functions expect column-major \texttt{double*} storage ($A$ is $M\times K$, $B$ is $K\times N$, $C$ is $M\times N$) and overwrite $C = A B$:
+\begin{verbatim}
+void x925_dgemm_fp64(int M, int N, int K,
+                     const double *A, const double *B, double *C);
+
+void x925_dgemm_i8mm_ozaki2(int M, int N, int K,
+                            const double *A, const double *B, double *C);
+\end{verbatim}
+On the GPU side, \texttt{libozaki2\_crt.so} exports the stream-aware device ABI:
+\begin{verbatim}
+int ozaki2_crt_dgemm_device(cudaStream_t stream, int num_moduli,
+    int M, int N, int K, double alpha,
+    const double *A, int lda, const double *B, int ldb,
+    double beta, double *C, int ldc);
+\end{verbatim}
+
+\subsection{Zero-Latency Heterogeneous Julia Dispatch Pattern}
+Pairing \texttt{libx925\_ozaki\_gemm.so} with \texttt{Ozaki2CRT.crt\_dgemm\_auto!} yields a drop-in hybrid dispatcher that keeps small symmetry-adapted blocks ($N \le 128$, e.g., $60\times 60$ $^{40}\mathrm{Ca}$ and $120\times 120$ $^{64}\mathrm{Ge}$ $D_{2h}$ Dirac blocks) on Cortex-X925 without GPU launch latency, routes intermediate uncontested blocks via \texttt{LinearAlgebra.mul!}, and offloads large dense contractions ($N \ge 256$ / $N \ge 1024$) to Blackwell \texttt{Ozaki2CRT}:
+\begin{verbatim}
+const LIBX925 = joinpath(@__DIR__, "libx925_ozaki_gemm.so")
+
+function hybrid_dgemm!(C::Matrix{Float64}, A::Matrix{Float64}, B::Matrix{Float64})
+    M, K = size(A); N = size(B, 2)
+    if min(M, N, K) <= 128 && isfile(LIBX925)
+        ccall((:x925_dgemm_fp64, LIBX925), Cvoid,
+              (Cint, Cint, Cint, Ptr{Cdouble}, Ptr{Cdouble}, Ptr{Cdouble}),
+              M, N, K, A, B, C)
+    elseif min(M, N, K) >= 256 && Ozaki2CRT.has_gb10_ozaki2()
+        dA = CuMatrix{Float64}(A); dB = CuMatrix{Float64}(B)
+        dC = CUDA.zeros(Float64, M, N)
+        Ozaki2CRT.crt_dgemm!(dC, dA, dB; num_moduli=16)
+        copyto!(C, Array(dC))
+    else
+        mul!(C, A, B)
+    end
+    return C
+end
+\end{verbatim}
+To reproduce Table~\ref{tab:idle_bench} and verify all accuracy assertions ($<10^{-14}$ for \texttt{FP64} and \texttt{GPU\_Ozaki2}; $<10^{-13}$ for CPU \texttt{i8mm}), run:
+\begin{verbatim}
+OMP_NUM_THREADS=10 OMP_PROC_BIND=close OMP_PLACES=cores \
+    taskset -c 5-9,15-19 julia --project=dmrg_env \
+    benchmark_x925_ozaki_cpu_gpu_gb10.jl
+\end{verbatim}
+
+% =========================================================================
+\section{Conclusion}
+% =========================================================================
+
+Hardware-aware microkernel design coupled with closed-loop empirical profiling exposes and eliminates two hidden bottlenecks on heterogeneous ARMv9.2 + Blackwell workstations: legacy \texttt{armv8} OpenBLAS contention on symmetry-adapted blocks and throttled \texttt{1:64} native GPU \texttt{FP64}. Keeping clean-room Goto packing strictly within Cortex-X925's 32-register NEON budget restores \textbf{477.1\,GFLOPS} at $N=2048$ (and \textbf{60.5\,GFLOPS} immune to background contention at $N=120$), branch-free \texttt{UMULH} Barrett reduction unlocks up to $23\times$ gains for CPU \texttt{i8mm} \texttt{SMMLA} CRT, and heterogeneous dispatch onto GB10 \texttt{Ozaki2CRT} delivers \textbf{1.91--4.31\,TFLOPS} at IEEE-754 \texttt{FP64} accuracy under a clean Apache-2.0 license.
+
+\begin{thebibliography}{9}
+\bibitem{Goto2008} K. Goto, R. A. van de Geijn, Anatomy of high-performance matrix multiplication, \emph{ACM Trans. Math. Softw.} 34(3) (2008) 12:1--12:25.
+\bibitem{Ozaki2012} K. Ozaki, T. Ogita, S. Oishi, S. M. Rump, Error-free transformations of matrix multiplication by using fast routines of matrix multiplication and its applications, \emph{Numer. Algorithms} 59 (2012) 95--118.
+\bibitem{Lemire2019} D. Lemire, O. Kaser, N. Kurz, Faster remainder by direct computation: Applications to compilers and software libraries, \emph{Softw. Pract. Exp.} 49(6) (2019) 953--970.
+\bibitem{Armv9Manual} Arm Limited, \emph{Arm Architecture Reference Manual for A-profile architecture} (ARM DDI 0487, Int8 Matrix Multiplication \texttt{SMMLA} and AArch64 \texttt{UMULH}).
+\end{thebibliography}
+
+\end{document}

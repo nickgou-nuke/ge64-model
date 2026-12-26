@@ -1,0 +1,176 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage[T1]{fontenc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\title{\textbf{Theory \& Reaction-Kinematics Support Addendum:}\\[3pt]
+\large $^{64}\mathrm{Ge}$ ($3^-_1$, $2970$\,keV) \& $^{66}\mathrm{As}$ ($I=9^+$) for AGATA + EUCLIDES + NEDA + Plunger}
+\author{Prepared for \textbf{D.\ Tonev, G.\ de Angelis, Y.\ H.\ Kim, and F.\ F.\ Zeng}\\
+\small Supporting the $^{40}\mathrm{Ca}(^{32}\mathrm{S}, 2\alpha){}^{64}\mathrm{Ge}$ Plunger RDDS \& Day-6 DSAM Proposal}
+\date{December 19, 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\fcolorbox{blue!55!black}{blue!4!white}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\textbf{\color{blue!55!black}Executive Summary — Three Actionable Experimental Takeaways}
+\begin{enumerate}[leftmargin=1.4em,itemsep=3pt,topsep=4pt]
+  \item \textbf{Critical Hardware Catch — Upgrade the Au Stopper ($\ge 15.0\text{ mg/cm}^2$):} Exact ZBL/LSS stopping calculations show that the full range of $50\text{ MeV}$ ($35\text{ MeV}$) $^{64}\mathrm{Ge}$ recoils in $^{197}\mathrm{Au}$ is $8.956\text{ mg/cm}^2$ ($7.294\text{ mg/cm}^2$, $t_{\mathrm{stop}} \approx 1.1\text{ ps}$). A $5.0\text{ mg/cm}^2$ Au foil punches through \textbf{$93.4\%$ of recoils} ($\langle v_{\mathrm{exit}}/c\rangle = 1.58\%$), Doppler-smearing the stopped peak, and even $10.0\text{ mg/cm}^2$ punches through $7.7\%$. Upgrading to \textbf{$\ge 15.0\text{ mg/cm}^2$ Au ($7.77\,\mu\mathrm{m}$)} guarantees $100.0\%$ full stopping.
+  \item \textbf{Beam-Energy Sweet Spot ($E_{\mathrm{lab}} = 115\text{--}125\text{ MeV}$):} Combining \texttt{CCFULL} fusion partial waves with \texttt{TALYS-2.26} and $1.8\times 10^6$-cascade \texttt{GEMINI++} scans across $105\text{--}145\text{ MeV}$ proves why $115\text{--}125\text{ MeV}$ beats $140\text{ MeV}$ for a low-spin $3^-_1$ RDDS run: \texttt{GEMINI++} resolves a two-peak curve where pure $2\alpha$ evaporation peaks at $115\text{ MeV}$ ($0.1547\text{ mb}$), while \texttt{TALYS-2.26} places $^{66}\mathrm{Ge}$ ($1\alpha 2p$) at its scan minimum ($0.758\text{ mb}$) at $125\text{ MeV}$. Pushing to $140\text{ MeV}$ hits a second $1\alpha 2p 2n$ rise ($0.797\text{ mb}$ in \texttt{TALYS}, $0.129\text{ mb}$ at $145\text{ MeV}$ in \texttt{GEMINI++}) at the cost of $2.3\times\text{--}6.1\times$ higher $^{62}\mathrm{Zn}/^{66}\mathrm{Ge}$ background and increased $7^-$ ($29.9\text{ ps}$) side-feeding.
+  \item \textbf{Optimal 5-Distance Plunger Schedule (\texttt{50, 90, 180, 320, 1000}\,$\mu$m):} Because axial Gogny D1S ($74.28\text{ ps}$) shifts only $9.5\%$ at $d=90\,\mu\mathrm{m}$ whereas triaxial/octupole $^{40}\mathrm{Ca}$-core 3D AMP+GCM ($10.74\text{--}16.08\text{ ps}$) and $\mathrm{OSp}(176|24)$ QPM ($20.00\text{ ps}$) already shift $31.0\%\text{--}49.8\%$ (and saturate above $99\%$ by $1300\,\mu\mathrm{m}$), placing four settings in $50\text{--}320\,\mu\mathrm{m}$ locks the entire $11\text{--}20\text{ ps}$ window onto its steepest $19\%\text{--}91\%$ linear slope, anchored at $1000\,\mu\mathrm{m}$.
+\end{enumerate}
+\end{minipage}}%
+
+\section{First-Principles \texorpdfstring{$^{64}\mathrm{Ge}$}{64Ge} Octupole, Quadrupole, and \texorpdfstring{$E1/M2$}{E1/M2} Predictions}
+
+Unlike axial Gogny D1S SCCM ($B(E3)=551\,e^2\mathrm{fm}^6 = 2.26\text{ W.u.}$, $E_x = 4.3\text{ MeV}$), where \texttt{FIG.\,4} shows the $3^-_1$ state pushed toward $\beta_2 \approx 0$ away from the $|\beta_2| \approx 0.22$ ground state, full \textbf{3D symmetry-restored AMP+GCM} ($^{40}\mathrm{Ca}$ core, $fp+0g_{9/2}$) and \textbf{3D triaxial NL3+TMR RHB} ($\beta_2 = 0.2542$, $\gamma = 25.9^\circ$) resolve the triaxial bridge directly inside $^{64}\mathrm{Ge}$ with \textbf{zero $^{114}\mathrm{Xe}$ rescaling}:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Quadrupole \& Triaxial Benchmarking:} $E_x(2^+_1) = \mathbf{0.89239\text{ MeV}}$ (exp.\ $0.902\text{ MeV}$), $B(E2; 2^+_1 \to 0^+_1) = \mathbf{22.41\text{ W.u.}}$ (\texttt{std}) to $\mathbf{31.45\text{ W.u.}}$ (\texttt{LOI}), yielding $\tau(2^+_1) = 4.012\text{ ps}$ (\texttt{std}) to $2.858\text{ ps}$ (\texttt{LOI}) bracketing Starosta et al.\ ($3.2\text{--}3.3\text{ ps}$), $\tau(2^+_2) = 4.983\text{--}3.551\text{ ps}$, and $\tau(4^+_1) = 0.858\text{--}0.612\text{ ps}$. On $2^+_2$, $SO(3)$-invariant Majorana stellar moments lock onto the analytical equatorial square ($T_2 = 0.250$, $T_4 = 0.687 \approx 11/16$).
+  \item \textbf{$2068\text{ keV}$ ($3^-_1 \to 2^+_1$) $E1+M2$ Competition \& Isospin Control:} Direct $pf+0g_{9/2}$ spherical-tensor evaluation with GDR quenching ($f_{\mathrm{low}} = 10^{-4}$, Coulomb impurity $\alpha_{T=1}^2 \in [1.5, 6.0]\times 10^{-3}$, $q_s = 0.70$) predicts $B(M2) = 0.962\text{--}3.849\text{ W.u.}$, $|\delta(M2/E1)| = 3.488\text{--}3.574$, and $92.4\%\text{--}92.7\%$ $M2$ character (matching Farnea et al.'s $93\%$ $M2$ on $5^- \to 4^+$). Full many-body 3D AMP+GCM confirms exact zero-Coulomb isospin conservation ($B(E1) = 2.54 \times 10^{-33}\,e^2\mathrm{fm}^2$, Wigner reverse-projection $2.67 \times 10^{-16}$) alongside Coulomb-broken $B(E3) = 11.371\text{ W.u.}$ and $0\hbar\omega$ $B(M2) = 0.1812\text{ W.u.}$ (bare) / $0.1282\text{ W.u.}$ ($0.7 g_s$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Microscopic $^{64}\mathrm{Ge}$ $B(E3; 3^-_1 \to 0^+_1)$ and Plunger $\tau_{\mathrm{tot}}(3^-_1)$ window ($I_{2068}:I_{2970} = 100:5$, $v/c = 4.07\%$).}
+\label{tab:be3_models}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model / Reference & $B(E3)$ [W.u.] & $B(E3)$ [$e^2\mathrm{fm}^6$] & $\tau_{E3}$ [ps] & $\tau_{\mathrm{tot}}(3^-_1)$ [ps] & $v\tau$ [$\mu\mathrm{m}$] \\
+\midrule
+Axial Gogny D1S SCCM (Robledo 2011) & $2.26$ & $551.00$ & $1559.8$ & $74.28$ & $906.3$ \\
+$^{40}\mathrm{Ca}$ NN+2n3n Triaxial GCM & $6.05$ & $1472.10$ & $583.8$ & $27.80$ & $339.2$ \\
+$\mathrm{OSp}(176|24)$ Soloviev QPM & $8.41$ & $2046.30$ & $420.0$ & $20.00$ & $244.0$ \\
+Proposal $4\times$-Rescaled Estimate & $9.00$ & $2187.00$ & $393.0$ & $18.71$ & $228.3$ \\
+$^{40}\mathrm{Ca}$ 3D AMP+GCM (\texttt{std}: $1.5, 0.5$) & $10.46$ & $2544.98$ & $337.7$ & $16.08$ & $196.2$ \\
+$^{40}\mathrm{Ca}$ 3D AMP+GCM (\texttt{LOI}: $1.7, 0.7$) & $15.66$ & $3810.11$ & $225.6$ & $10.74$ & $131.1$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Odd-Odd \texorpdfstring{$^{66}\mathrm{As}$ ($(\pi 0g_{9/2} \otimes \nu 0g_{9/2})_{I=9,T=0}$)}{66As} Triaxial Axis Flip}
+
+Self-consistent 3D cranked Grassmannian HF (\texttt{Ge64\_\allowbreak Ni56core\_\allowbreak fpg92.snt}, \texttt{as66\_\allowbreak odd\_\allowbreak odd\_\allowbreak cranked\_\allowbreak axis\_\allowbreak flip\_\allowbreak gb10.jl}) tests the Page-4 hypothesis across $\hbar\omega = 0.0\text{--}0.8\text{ MeV}$:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{$^{64}\mathrm{Ge}$ ($4p+4n$ core):} Rotates about the \textbf{intermediate axis} ($\gamma_{\mathrm{Lund}} = -19.72^\circ \to -16.71^\circ$ for $\hbar\omega \le 0.6\text{ MeV}$, $Q_{\mathrm{cart}} = (-5.09, -16.12, 21.22)\,\mathrm{b}^2$, $n(g_{9/2}) = 0.0000$) until $g_{9/2}$ alignment backbends at $\hbar\omega = 0.8\text{ MeV}$ ($\gamma_{\mathrm{Lund}} = +27.45^\circ$).
+  \item \textbf{Odd-odd $^{66}\mathrm{As}$:} Explicitly blocking $(\pi g_{9/2} \otimes \nu g_{9/2})_{I=9,T=0}$ ($n(g_{9/2}) = 2.0000$) immediately flips triaxial rotation to the \textbf{short axis} ($\gamma_{\mathrm{Lund}} = +28.43^\circ \to +30.11^\circ$, $Q_{\mathrm{cart}} = (-27.28, 0.06, 27.22)\,\mathrm{b}^2$, $\Delta\gamma_{\mathrm{Lund}} = +46.82^\circ$, $B(E2; {}^{66}\mathrm{As})/B(E2; {}^{64}\mathrm{Ge}) = 0.5282$ at $\hbar\omega = 0.6\text{ MeV}$, GB10 CRT commutator error $4.75 \times 10^{-17}$).
+\end{itemize}
+
+\section{Coupled \texorpdfstring{\texttt{CCFULL} + \texttt{GEMINI++} vs.\ \texttt{TALYS-2.26}}{CCFULL + GEMINI++ vs. TALYS-2.26} Kinematics \& Excitation Function}
+
+Entrance fusion partial waves from \texttt{CCFULL} ($^{32}\mathrm{S} + {}^{40}\mathrm{Ca}$ at $E_{\mathrm{cm}}(\mathrm{mid}) = 66.11\text{ MeV}$, $\sigma_{\mathrm{fus}} = 836.15\text{ mb}$, $\langle\ell\rangle = 25.61\,\hbar$, AME2020 $Q_{\mathrm{fus}} = -6.921\text{ MeV} \implies E_x({}^{72}\mathrm{Kr}^*) = 59.19\text{ MeV}$, $v_{\mathrm{cm}}/c = 4.07\%$ at $125\text{ MeV}$) were evolved through $1{,}000{,}000$ \texttt{GEMINI++} cascades across 10 Cortex-X925 cores and bracketed against \texttt{TALYS-2.26} (Table~\ref{tab:gem_talys}). While both codes predict sub-millibarn $2\alpha$ $^{64}\mathrm{Ge}$ yields ($0.079\text{--}0.266\text{ mb}$ vs.\ empirical $0.64(7)\text{ mb}$), \texttt{TALYS-2.26} optical-model barrier transmission suppresses multi-proton background relative to \texttt{GEMINI++}, whereas \texttt{GEMINI++} delivers exact 3D recoil kinematics ($\langle v_z\rangle = 12.312\,\mu\mathrm{m/ps}$, AGATA $35^\circ/145^\circ$ shifts $+70.02 \pm 10.58\text{ keV} / -69.15 \pm 10.02\text{ keV}$) and quantifies the $492.0\times$ NEDA $1n$-veto contrast against $^{65}\mathrm{Ge}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Coupled $125\text{ MeV}$ $^{72}\mathrm{Kr}^*$ residue yields and kinematics: \texttt{GEMINI++} ($10^6$ MC) vs.\ \texttt{TALYS-2.26}.}
+\label{tab:gem_talys}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Nuclide & Channel & \texttt{GEMINI++} $\sigma$ [mb] & \texttt{TALYS-2.26} $\sigma$ [mb] & $\langle v/c\rangle$ [\%] & $\theta_{\mathrm{rms}}$ [deg] \\
+\midrule
+$^{64}\mathrm{Ge}$ & $2\alpha$ (emp.\ $0.64(7)\text{ mb}$) & $0.079$ ($95$ ev) & $0.266$ & $4.141 \pm 0.545$ & $7.45$ \\
+$^{65}\mathrm{Ge}$ & $1\alpha 2p 1n$ ($1n$-veto) & $39.082$ ($492.0\times$) & $4.403$ ($16.5\times$) & $4.091 \pm 0.330$ & $5.92$ \\
+$^{66}\mathrm{Ge}$ & $1\alpha 2p$ & $131.045$ & $0.758$ & $4.095 \pm 0.369$ & $6.34$ \\
+$^{65}\mathrm{Ga}$ & $1\alpha 3p$ & $225.209$ & $23.031$ & $4.092 \pm 0.343$ & $6.16$ \\
+$^{64}\mathrm{Zn}$ & $1\alpha 4p$ & $9.331$ & $12.663$ & $4.097 \pm 0.334$ & $6.06$ \\
+$^{66}\mathrm{As}$ & $1\alpha 1p 1n$ & $5.115$ & $0.020$ & $4.086 \pm 0.352$ & $6.13$ \\
+$^{62}\mathrm{Zn}$ & $2\alpha 2p$ & $53.243$ & $1.341$ & $4.104 \pm 0.437$ & $7.76$ \\
+$^{68}\mathrm{Se}$ & $1\alpha$ & $0.603$ & $0.489$ & $4.069 \pm 0.181$ & $3.12$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_agata_plunger_doppler.pdf}
+  \caption{Predicted AGATA forward-ring ($\theta = 35^\circ$, unshifted $2068\text{ keV}$ vs.\ live 3D \texttt{GEMINI++}-convolved shifted peak at $2138.0 \pm 10.6\text{ keV}$ from $N=95$ live $^{64}\mathrm{Ge}$ recoils in $10^6$ cascades) plunger lineshapes across $d \in \{90, 500, 1300\}\,\mu\mathrm{m}$.}
+  \label{fig:doppler_lineshapes}
+\end{figure}
+
+Table~\ref{tab:plunger_schedule} gives the recommended 5-distance Plunger schedule ($N=141$ independent 10-process C++ $10^6$-cascade check, agreeing within $\le 0.45\%$ with $N=95$), and Fig.~\ref{fig:exfn_fom} + Table~\ref{tab:exfn_scan} summarize the $105\text{--}145\text{ MeV}$ beam-energy scan across both \texttt{TALYS-2.26} and $1.8 \times 10^6$-event \texttt{GEMINI++}.
+
+\begin{table}[htbp]
+\centering
+\caption{Recommended 5-distance Plunger schedule $R_{\mathrm{shift}} = I_s/(I_s+I_u)$ (\texttt{50, 90, 180, 320, 1000}\,$\mu$m, $\langle v_z\rangle = 12.184\,\mu\mathrm{m/ps}$).}
+\label{tab:plunger_schedule}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & $\tau(3^-_1)$ [ps] & $50\,\mu\mathrm{m}$ & $90\,\mu\mathrm{m}$ & $180\,\mu\mathrm{m}$ & $320\,\mu\mathrm{m}$ & $1000\,\mu\mathrm{m}$ \\
+\midrule
+Axial Gogny D1S ($2.26$\,W.u.) & $74.28$ & $5.49\%$ & $9.66\%$ & $18.37\%$ & $30.25\%$ & $67.23\%$ \\
+$\mathrm{OSp}(176|24)$ Soloviev QPM ($8.41$\,W.u.) & $20.00$ & $18.89\%$ & $31.35\%$ & $52.72\%$ & $73.36\%$ & $98.20\%$ \\
+$^{40}\mathrm{Ca}$ 3D AMP+GCM \texttt{std} ($10.46$\,W.u.) & $16.08$ & $22.92\%$ & $37.34\%$ & $60.53\%$ & $80.59\%$ & $99.29\%$ \\
+$^{40}\mathrm{Ca}$ 3D AMP+GCM \texttt{LOI} ($15.66$\,W.u.) & $10.74$ & $32.23\%$ & $50.23\%$ & $74.96\%$ & $91.22\%$ & $99.93\%$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_agata_excitation_fom.pdf}
+  \caption{9-point \texttt{CCFULL + TALYS-2.26} excitation function and Figure-of-Merit scan ($105\text{--}145\text{ MeV}$ entrance). Cross-checking with $1.8 \times 10^6$ \texttt{GEMINI++} events reveals a two-peak structure: pure $2\alpha$ peaking at $115\text{ MeV}$ ($0.1547\text{ mb}$) and $1\alpha 2p 2n$ rising toward $145\text{ MeV}$ ($0.1289\text{ mb}$).}
+  \label{fig:exfn_fom}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{9-point $105\text{--}145\text{ MeV}$ beam-energy scan comparing \texttt{TALYS-2.26} ($P(J\le 5)$, $\sigma_{\mathrm{resid}}$) and \texttt{GEMINI++} ($200\text{k}$ events/pt).}
+\label{tab:exfn_scan}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$E_{\mathrm{in}}$ [MeV] & $E_x$ [MeV] & $\sigma_{\mathrm{fus}}$ [mb] & $\langle\ell\rangle$ [$\hbar$] & $^{64}\mathrm{Ge}_{\mathrm{TALYS}}$ [mb] & $^{66}\mathrm{Ge}_{\mathrm{TALYS}}$ [mb] & $P(J\le 5)$ & $^{64}\mathrm{Ge}_{\mathrm{GEM}}$ [mb] & $^{62}\mathrm{Zn}_{\mathrm{GEM}}$ [mb] & $^{65}\mathrm{Ga}_{\mathrm{GEM}}$ [mb] \\
+\midrule
+$105$ & $48.08$ & $545.92$ & $19.1$ & $0.0115$ & $7.097$ & $4.39\%$ & $0.1228 \pm 0.0183$ & $1.51$ & $60.70$ \\
+$110$ & $50.86$ & $640.49$ & $21.1$ & $0.0273$ & $3.696$ & $3.56\%$ & $0.0929 \pm 0.0172$ & $5.20$ & $106.12$ \\
+$115$ & $53.63$ & $737.26$ & $23.2$ & $0.0483$ & $2.176$ & $2.96\%$ & $\mathbf{0.1547 \pm 0.0239}$ & $14.50$ & $155.13$ \\
+$120$ & $56.41$ & $797.82$ & $24.6$ & $0.1049$ & $1.097$ & $2.61\%$ & $0.1197 \pm 0.0218$ & $30.83$ & $196.77$ \\
+$\mathbf{125}$ & $59.19$ & $836.17$ & $25.6$ & $0.2664$ & $\mathbf{0.758}$ & $2.39\%$ & $0.0836 \pm 0.0187$ & $52.12$ & $226.21$ \\
+$130$ & $61.97$ & $857.11$ & $26.4$ & $0.5094$ & $1.043$ & $2.24\%$ & $0.0343 \pm 0.0121$ & $76.19$ & $234.02$ \\
+$135$ & $64.75$ & $895.70$ & $27.5$ & $0.7290$ & $2.239$ & $2.06\%$ & $0.0493 \pm 0.0149$ & $102.43$ & $223.48$ \\
+$140$ & $67.52$ & $935.31$ & $28.6$ & $0.7971$ & $4.652$ & $1.90\%$ & $0.0795 \pm 0.0193$ & $119.43$ & $196.31$ \\
+$145$ & $70.30$ & $954.80$ & $29.5$ & $0.7293$ & $8.236$ & $1.79\%$ & $0.1289 \pm 0.0248$ & $129.21$ & $159.06$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Stopping Power, Day-6 DSAM, EUCLIDES Leakage, \& 3D Doppler Tomography}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{ZBL/LSS Target Slowing \& Stopper Foil Check:} Calibrated to $^{32}\mathrm{S}$ ($125\text{ MeV}$) in $^{40}\mathrm{Ca}$ ($dE/dx = 11.989\text{ MeV}/(\text{mg/cm}^2) \implies E_{\mathrm{mid}} = 118.95\text{ MeV}$ vs.\ $119\text{ MeV}$ proposal), $1.0\text{ mg/cm}^2$ $^{40}\mathrm{Ca}$ slows $\langle v_z\rangle$ by $12.9\%$ ($12.184 \to 10.617\,\mu\mathrm{m/ps}$), shifting $d=90\,\mu\mathrm{m}$ $R_{\mathrm{shift}}$ upward ($9.66\% \to 11.17\%$ D1S, $37.34\% \to 41.84\%$ \texttt{std}). Because $^{64}\mathrm{Ge}$ ($50\text{ MeV}$) has range $8.956\text{ mg/cm}^2$ ($t_{\mathrm{stop}} = 1.095\text{ ps}$) in Au, \textbf{$5.0\text{ mg/cm}^2$ Au punches through $93.4\%$ of recoils} ($\langle v_{\mathrm{exit}}/c\rangle = 1.58\%$); \textbf{$\ge 15.0\text{ mg/cm}^2$ Au ($7.77\,\mu\mathrm{m}$)} stops $100.0\%$.
+  \item \textbf{Day-6 DSAM $F(\tau)$ ($1.0\text{ mg/cm}^2$ Ca on $\ge 10\text{ mg/cm}^2$ Au):} $^{66}\mathrm{Ge}$ ($\tau = 0.15/0.30/0.50/0.75\text{ ps}$) yields $F(\tau) = 0.8853 / 0.7553 / 0.6173 / 0.4971$; $^{64}\mathrm{Ge}$ $4^+_1$ ($\tau = 0.612/0.858\text{ ps}$) gives $F(\tau) = 0.5575 / 0.4579$ (peak sensitivity); $2^+_1$ ($\tau = 2.858/4.012\text{ ps}$) gives $0.1841 / 0.1368$.
+  \item \textbf{40-Segment EUCLIDES ($2\alpha, 0p$) + NEDA ($0n$) Leakage:} Missed-proton leakage from $^{63}\mathrm{Ga}$ ($2\alpha 1p$: $44.81\text{ mb}$) and $^{62}\mathrm{Zn}$ ($2\alpha 2p$: $52.51\text{ mb}$) outweighs NEDA-missed $^{63}\mathrm{Ge}$ ($2\alpha 1n$: $0.020\text{ mb}$) by $> 10^3\times$. Raising EUCLIDES single-proton efficiency $\varepsilon_p = 0.50 \to 0.75$ cuts $^{62}\mathrm{Zn}$ leakage by $> 2.5\times$ and more than doubles $2\alpha$-gate purity.
+  \item \textbf{In-Situ 3D Doppler Sinkhorn + Bregman/RL Tomography (\texttt{agata\_\allowbreak doppler\_\allowbreak sinkhorn\_\allowbreak tomography\_\allowbreak gb10.jl}):} On a $48$-pixel limited-angle AGATA array ($\theta \in [32^\circ, 148^\circ]$, missing beam-pipe cones $<25^\circ$, $>155^\circ$), stopped $4^+ \to 2^+ \to 0^+$ Sinkhorn KL calibration recovers unknown pixel efficiencies $\varepsilon_d \in [0.55, 1.45]$ to \texttt{rel\_err} $= 6.634 \times 10^{-16}$ while preserving the $+14.38\%$ forward Lorentz solid-angle boost ($I(32^\circ)/I(148^\circ) = 1.1438$). Non-negative 3D Bregman/Richardson--Lucy Radon inversion ($15^3 = 3{,}375$ voxels, $\mathrm{KL}: 13.175 \to 3.33 \times 10^{-4}$) eliminates the $26.23\%$ negative streak mass of linear backprojection and reconstructs live continuous $^{64}\mathrm{Ge}$ moments ($\langle v_z\rangle = 12.188\text{ vs.\ }12.187\,\mu\mathrm{m/ps}$ [$0.006\%$], $\sigma(v_z) = 1.109\text{ vs.\ }1.107\,\mu\mathrm{m/ps}$, $\theta_{\mathrm{rms}} = 6.37^\circ\text{ vs.\ }6.37^\circ$ [$0.00^\circ$]).
+\begingroup\sloppy
+  \item \textbf{Extension to Time-Resolved 4D Doppler Tomography (Blaugrund--Petkov--Tonev Bridge):} Applying non-negative 2D Richardson--Lucy deconvolution to $\gamma_1\text{--}\gamma_2$ coincidence matrices extracts the causal joint velocity distribution $\hat{f}(v_1, v_2)$ ($v_1 \ge v_2$). Mapping $(v_1, v_2)$ through the analytic \textbf{Blaugrund} continuous-slowing-down integral $\Delta t = \int_{v_2}^{v_1} [M/(S_e(v)+S_n(v))]\,dv$ (following \textbf{Petkov, Tonev, et al.}, formalized in Lean~4 module \texttt{InfoGeometry.\allowbreak Nuclear.}\allowbreak\texttt{BlaugrundPetkovTonev}\allowbreak\texttt{DopplerTomography} and verified in \texttt{agata\_\allowbreak blaugrund\_\allowbreak 4d\_\allowbreak tomography\_\allowbreak gb10.jl}, $0.42$\,s) directly reconstructs the time-domain decay curve $P(\Delta t)$---recovering sub-ps lifetimes from smeared $(747, 2068)\text{ keV}$ matrices in $^{40}\mathrm{Ca}$ to $0.37\%\text{--}4.70\%$ ($0.350 \to 0.353\text{ ps}$, $0.612 \to 0.614\text{ ps}$, $0.858 \to 0.898\text{ ps}$).
+\endgroup
+\end{itemize}
+
+\section{Pre-Submission Audit of the AGATA Proposal Draft}
+Manuscript review of \texttt{Ge64-ProposalBody\_\allowbreak DimitarToneV14December.docx}:
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Critical $1000\times$ Cross-Section Typo (Page 5, Sec.\ II):} \texttt{0.7 $\mu$b [19]} $\to$ \textbf{\texttt{0.7 mb}} ($700\,\mu\mathrm{b}$). At $I = 3\text{ pnA}$ on $1\text{ mg/cm}^2$ $^{40}\mathrm{Ca}$ ($\mathcal{L} = 2.8190 \times 10^{29}\text{ cm}^{-2}\mathrm{s}^{-1}$), $0.7\,\mu\mathrm{b}$ gives $0.197\text{ pps}$, whereas $640(70)\,\mu\mathrm{b}$ gives $180.4\text{ pps}$ and $0.7\text{ mb}$ gives $197.3\text{ pps}$ (matching the quoted $180\text{ pps}$).
+  \item \textbf{Blank \texttt{FIG 5:} Caption \& Missing Callout (Page 3 \& Page 5):} Add the Monte Carlo Plunger caption for the $2068\text{ keV}$ ($3^-_1 \to 2^+_1$) transition at \texttt{(a) 90\,$\mu$m} ($7.4\text{ ps}$), \texttt{(b) 500\,$\mu$m} ($41.0\text{ ps}$), \texttt{(c) 1300\,$\mu$m} ($106.5\text{ ps}$) at $v/c = 4.07\%$ (or the updated 5-distance schedule), and cite \texttt{FIG 5} in Section~III.
+  \item \textbf{Citation Swaps vs.\ Page 6 Bibliography:} Page 2 para 2 swap \texttt{[8]} $\leftrightarrow$ \texttt{[9]}; Page 2 bottom change \texttt{[9]} $\to$ \texttt{[12, 18, 19]}; Page 3 \texttt{FIG 3} caption \& para below change \texttt{Ref.\ [9]} / \texttt{Ref.\ [11]} $\to$ \texttt{Ref.\ [12]} (Kaneko et al.); Page 3 bottom change \texttt{[9]} $\to$ \texttt{[8]}.
+  \item \textbf{Text \& Energy Typos:} Page 4 para 3: \texttt{$\gamma$=-270} $\to$ $\gamma = -27^\circ$, \texttt{$\gamma$ = -30} $\to$ $\gamma = -30^\circ$, \texttt{infact} $\to$ \texttt{in fact}, \textbf{\texttt{2.086 MeV} $\to$ \texttt{2.068 MeV}}, add closing period to Sec.\,I; Page 2 \texttt{W.u..} $\to$ \texttt{W.u.}; Page 3 \texttt{g.s} $\to$ \texttt{g.s.}; Page 4 \texttt{9 W.u} $\to$ \texttt{9 W.u.}; Page 5 \texttt{procced} $\to$ \texttt{proceed}.
+\end{enumerate}
+
+\end{document}

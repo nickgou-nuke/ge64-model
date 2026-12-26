@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or its reproducible benchmarks, please cite it as below."
+title: "InfoGeometry--Ge64: Ozaki-II CRT Tensor-Core Emulation and Spectral Peirce Metriplectic Dynamics for Nuclear Many-Body Structure"
+type: software
+authors:
+  - name: "InfoGeometry Nuclear Structure Collaboration"
+version: 0.1.0
+date-released: "2026-12-18"
+license: Apache-2.0
+repository-code: "https://github.com/nickgou-nuke/info-geometry-lean"
+keywords:
+  - nuclear-structure
+  - ozaki-scheme-ii
+  - tensor-cores
+  - hartree-fock-bogoliubov
+  - relativistic-hartree-bogoliubov
+  - generator-coordinate-method
+  - super-grassmannian
+  - krein-space
+  - lean4

@@ -1,0 +1,28 @@
+// Singular exact polynomial & Gröbner basis verification:
+// 1. Ambitwistor incidence quadric Z0*W0 + Z1*W1 + Z2*W2 + Z3*W3 = 0 in Q[Z0..Z3, W0..W3].
+// 2. Cauchy-Binet / bitwistor massive determinant identity:
+//    det(pi1 * pi1bar^T + pi2 * pi2bar^T) = (p0*q1 - p1*q0)*(pb0*qb1 - pb1*qb0).
+
+ring R1 = 0, (Z0, Z1, Z2, Z3, W0, W1, W2, W3), dp;
+ideal Iamb = Z0*W0 + Z1*W1 + Z2*W2 + Z3*W3;
+ideal G1 = std(Iamb);
+int d1 = dim(G1);
+if (d1 != 7) {
+  print("FAIL: expected affine dim 7 (proj dim 5 in P^3 x P^3*), got " + string(d1));
+  quit;
+}
+print("Ambitwistor quadric affine dim = " + string(d1) + " (bihomogeneous proj dim = 5)");
+
+ring R2 = 0, (p0, p1, pb0, pb1, q0, q1, qb0, qb1), dp;
+poly m00 = p0*pb0 + q0*qb0;
+poly m01 = p0*pb1 + q0*qb1;
+poly m10 = p1*pb0 + q1*qb0;
+poly m11 = p1*pb1 + q1*qb1;
+poly det_m = m00*m11 - m01*m10;
+poly bracket_sq = (p0*q1 - p1*q0)*(pb0*qb1 - pb1*qb0);
+if (det_m - bracket_sq != 0) {
+  print("FAIL: Cauchy-Binet determinant mismatch");
+  quit;
+}
+print("SINGULAR_COADJOINT_PALATINI_PASS");
+quit;

@@ -1,0 +1,11 @@
+&input
+  fn_int   = "Ge64_Ni56core_fpg92.snt"
+  fn_ptn_l = "Ge64_Ge64_Ni56core_fpg92_p.ptn"
+  fn_ptn_r = "Ge64_Ge64_Ni56core_fpg92_p.ptn"
+  fn_load_wave_l = "Ge64_0p.wav"
+  fn_load_wave_r = "Ge64_0p.wav"
+  hw_type = 1
+  eff_charge = 1.5, 0.5
+  gl = 1.0, 0.0
+  gs = 3.910, -2.678
+&end

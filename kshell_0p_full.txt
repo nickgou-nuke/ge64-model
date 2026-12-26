@@ -1,0 +1,135 @@
+OpenMP :  # of threads= 20
+
+random seed is   3229  2707  1879  3251
+&INPUT
+ FN_INT="Ge64_Ni56core_fpg92.snt                                                                                                                                                                                                                                         ",
+ FN_PTN="Ge64_Ge64_Ni56core_fpg92_p.ptn                                                                                                                                                                                                                                  ",
+ FN_PTN_INIT="NO_INIT                                                                                                                                                                                                                                                         ",
+ MTOT=0          ,
+ HW_TYPE=1          ,
+ N_EIGEN=20         ,
+ N_RESTART_VEC=20         ,
+ MAX_LANC_VEC=200        ,
+ MAXITER=300        ,
+ IS_DOUBLE_J=F,
+ FN_SAVE_WAVE="Ge64_0p.wav                                                                                                                                                                                                                                                     ",
+ FN_LOAD_WAVE="NO_INIT                                                                                                                                                                                                                                                         ",
+ IS_LOAD_SNAPSHOT=F,
+ BETA_CM=  0.0000000000000000     ,
+ EFF_CHARGE=  1.5000000000000000     , 0.50000000000000000     ,
+ GL=  1.0000000000000000     ,  0.0000000000000000     ,
+ GS=  3.9100000000000001     , -2.6779999999999999     ,
+ E1_CHARGE= 2*0.0000000000000000       ,
+ OP_TYPE_INIT="NO_INIT                                                                                                                                                                                                                                                         ",
+ MASS=0          ,
+ MODE_LV_HDD=0          ,
+ IS_CALC_TBDM=F,
+ TOL=  9.9999999999999995E-007,
+ NEIG_LOAD_WAVE=1          ,
+ SS_E_RANGE= 2*-100000000.00000000      ,
+ N_BLOCK=0          ,
+ N_LD_RESO=-1         ,
+ SKIP_LD=  0.0000000000000000     ,
+ NV_SHIFT=1          ,
+ NPROCS_REDUCE=1          ,
+ TT_PROJ=-1         ,
+ ADD_RANDINIT=  0.0000000000000000     ,
+ ORBS_RATIO= 36*0          ,
+ IS_MATVECONE_DUMP=F,
+ FN_THREE_BODY_MP="NO_INIT                                                                                                                                                                                                                                                         ",
+ IS_H2=F,
+ /
+compile conf. kwf, kdim, kmbit, nmbit =  8  8  8  1
+
+ proton  core 28, orbit: 0s_1/2 0p_3/2 0p_1/2 0d_5/2 0d_3/2 1s_1/2 0f_7/2
+ neutron core 28, orbit: 0s_1/2 0p_3/2 0p_1/2 0d_5/2 0d_3/2 1s_1/2 0f_7/2
+
+ model space
+   k,  n,  l,  j, tz,  p, 2n+l
+   1   1   1   3  -1  -1   3   p 1p_3/2
+   2   0   3   5  -1  -1   3   p 0f_5/2
+   3   1   1   1  -1  -1   3   p 1p_1/2
+   4   0   4   9  -1   1   4   p 0g_9/2
+   5   1   1   3   1  -1   3   n 1p_3/2
+   6   0   3   5   1  -1   3   n 0f_5/2
+   7   1   1   1   1  -1   3   n 1p_1/2
+   8   0   4   9   1   1   4   n 0g_9/2
+
+set partition Mtotal=  0  partition_file= Ge64_Ge64_Ni56core_fpg92_p.ptn
+Max 2*J =  52
+
+pn= 1   # of mbits=           7315
+pn= 2   # of mbits=           7315
+
+init_partition  time it took was:     0.031 sec
+
+Memory usage in partition        0.57 MB
+M =   0/2  :  parity = +
+
+N. of valence protons and neutrons =   4  4   mass= 64   z,n-core    28   28
+TBME mass dependence (mass/  58)^ -0.30000000
+ hbar_omega: set by 41A^(-1/3) MeV
+hbar_omega =   10.25000 MeV;     b =    2.01146 fm
+ partition distribution based on counted dim.           1
+ partition distribution based on counted dim.           1
+
+loadbalancing cost max/min     1831531.00000     1831531.00000
+
+ partition distribution algorithm time:   3.6410499888006598E-004
+ max proton  dim. / a partition                    94
+ max neutron dim. / a partition                    94
+
+total # of partitions               5947  = 10** 3.77
+total m-scheme dimension         1831531  = 10** 6.26
+ max. # dim. / a partition                 8836
+ max local dim. / proc, average              1831531              1831531
+
+Memory for one global Lanczos vector:     0.014 GB
+Memory / process is:     0.014 GB x    200 =      2.729 GB
+Total Memory for Lanczos vectors:     2.729 GB
+
+
+max. working area for pn-int.:      0.894GB        1000000
+split partition threshold dim.            200  max. # of split ptn  20
+ # of split partitions        0 /         5947
+init_bp_operator time it took was:     0.004 sec
+
+ max/min # of connected ptns / proc     1774917     1774917
+
+init_bp_op allocated mem size    0.006612 GB
+
+
+ *** Lanczos start ***
+
+time diag     0.000 sec
+time re-orth     0.001 sec
+H  lanczos     1    1       0.829532 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000
+time / thread at rank 0    0     0.13435
+time / thread at rank 0    1     0.13062
+time / thread at rank 0    2     0.13446
+time / thread at rank 0    3     0.13436
+time / thread at rank 0    4     0.13434
+time / thread at rank 0    5     0.13448
+time / thread at rank 0    6     0.13446
+time / thread at rank 0    7     0.13452
+time / thread at rank 0    8     0.13448
+time / thread at rank 0    9     0.13444
+time / thread at rank 0   10     0.13432
+time / thread at rank 0   11     0.13446
+time / thread at rank 0   12     0.13443
+time / thread at rank 0   13     0.13449
+time / thread at rank 0   14     0.13453
+time / thread at rank 0   15     0.13472
+time / thread at rank 0   16     0.13451
+time / thread at rank 0   17     0.13449
+time / thread at rank 0   18     0.13448
+time / thread at rank 0   19     0.13446
+max time / a partition    0   0.00832
+ H    operate_time      0.136
+H  lanczos     2    2      -5.904739       6.890678 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000
+H  lanczos     3    3     -10.816199       0.404826      10.995048 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000
+H  lanczos     4    4     -15.048725      -4.780305       4.639302      13.986240 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000
+H  lanczos     5    5     -18.718846      -8.838975      -0.121092       8.079502      16.334314 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000
+H  lanczos     6    6     -21.641935     -12.279037      -4.322913       3.396783      10.914783      18.278241 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000
+H  lanczos     7    7     -24.020215     -15.491340      -7.875018      -0.572551       6.305171      13.189038      19.887453 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000
+H  lanczos     8    8     -26.104069     -18.400169     -10.933910      -4.183200       2.473619       8.865139      15.099279      21.237241 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000 1000000.000000

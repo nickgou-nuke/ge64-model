@@ -1,0 +1,358 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\title{\textbf{Coherent Contributions of Protons and Neutrons to Octupole Collectivity:\\
+Lifetime Measurement of the $3_1^-$ Octupole State in $^{64}\mathrm{Ge}$}}
+
+\author{
+F.F.~Zeng$^1$, G.~de~Angelis$^1$, A.~Goasduff$^1$, A.~Gottardo$^1$, J.~Benito$^1$, E.~Pilotto$^1$,\\
+B.~Greaves$^1$, G.~Andreetta$^1$, R.~Nicolas~del~Alamo$^1$, D.~Mengoni$^{1,2}$, S.M.~Lenzi$^{1,2}$,\\
+F.~Recchia$^{1,2}$, S.~Carollo$^{1,2}$, F.~Simione$^{1,2}$, R.~Menegazzo$^2$, F.~Galtarossa$^2$,\\
+B.~G\'ongora$^1$, J.~Pellumaj$^1$, E.~Ronning$^1$, D.~Brugnara$^1$, D.~Stramaccioni$^1$, S.~Rocca$^1$,\\
+H.~Lyu$^1$, K.~Rezynkina$^2$, L.~Corradi$^1$, A.~Togni$^1$, C.~Fransen$^3$, C.~Lakenbrink$^3$, A.~Didik$^3$,\\
+M.L.~Liu$^{4,5}$, K.K.~Zheng$^{4,5}$, H.~Huang$^{4,5}$, G.X.~Zhang$^6$, W.~Zhang$^7$, E.~Sahin$^7$, A.~G\"orgen$^7$,\\
+S.~Siem$^7$, V.~Modamio$^7$, J.S.~Heines$^7$, H.~Lee$^7$, I.~Rosenqvist$^7$, G.S.~Torvund$^7$,\\
+B.~Cederwall$^8$, M.~Balogh$^9$, J.J.~Valiente~Dob\'on$^{10}$, R.M.~P\'erez-Vidal$^{10}$, A.~Gadea$^{10}$,\\
+R.~Illicachi$^{10}$, B.~Rubio$^{10}$, A.~Ertoprak$^{11}$, Y.~Kim$^{12}$, J.~Ha$^{12}$, D.~Tonev$^{13}$,\\
+F.~Angelini$^{14}$, F.~Wu$^{15}$, L.~Busak$^{16}$, T.R.~Rodr\'iguez$^{17}$\\[0.6em]
+\small
+$^1$INFN Laboratori Nazionali di Legnaro, 35020 Legnaro (PD), Italy\\
+\small
+$^2$Universit\`a degli Studi di Padova and INFN Sezione di Padova, Padova, Italy\\
+\small
+$^3$Institute for Nuclear Physics, University of Cologne, Cologne, Germany\\
+\small
+$^4$Institute of Modern Physics, CAS, Lanzhou, China\\
+\small
+$^5$School of Nuclear Science and Technology, UCAS, Beijing, China\\
+\small
+$^6$Sun Yat-sen University, Zhuhai 519082, Guangdong, China\\
+\small
+$^7$Department of Physics, University of Oslo, Oslo, Norway\\
+\small
+$^8$KTH Royal Institute of Technology, Stockholm, Sweden\\
+\small
+$^9$Institute of Physics of the Slovak Academy of Sciences, Bratislava, Slovakia\\
+\small
+$^{10}$IFIC, CSIC, Valencia, Spain\\
+\small
+$^{11}$Argonne National Laboratory, Lemont, Illinois, USA\\
+\small
+$^{12}$CENS, Institute for Basic Science, Daejeon, Republic of Korea\\
+\small
+$^{13}$Institute for Nuclear Research and Nuclear Energy, Sofia, Bulgaria\\
+\small
+$^{14}$GSI, Darmstadt, Germany\\
+\small
+$^{15}$Simon Fraser University, Burnaby, Canada\\
+\small
+$^{16}$Ru\dj{}er Bo\v{s}kovi\'c Institute, Zagreb, Croatia\\
+\small
+$^{17}$Universidad de Sevilla, Seville, Spain
+}
+
+\date{AGATA@LNL Letter of Intent (Revised Theoretical \& Literature Edition, 2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Self-conjugate ($N = Z$) and near-$N=Z$ nuclei around nucleon numbers $34$ and $56$ are prime candidates for maximal octupole correlations across the Segr\`e chart, because both protons and neutrons simultaneously straddle identical $\Delta l = \Delta j = 3$ opposite-parity orbitals ($1p_{3/2}\leftrightarrow 0g_{9/2}$ near $N = Z \approx 34$, and $1d_{5/2}\leftrightarrow 0h_{11/2}$ near $N = Z \approx 56$). In the $A \approx 110$ region, the measured transition strength $B(E3; 3_1^- \to 0_1^+) = 77(27)$\,W.u.\ in $N \approx Z$ $^{114}\mathrm{Xe}$ ($Z=54, N=60$) is nearly double that of semi-magic $^{146}\mathrm{Gd}$ ($37$\,W.u.) and exceeds axial Gogny D1S symmetry-conserving configuration-mixing (SCCM) predictions ($\approx 20$\,W.u.) by roughly a factor of four---pointing to a dynamical proton--neutron ($pn$) coherence mechanism around $N \approx Z$.
+
+We propose to test this mechanism in the strictly self-conjugate ($N = Z = 32$) nucleus $^{64}\mathrm{Ge}$ by measuring the lifetime $\tau(3_1^-)$ and reduced transition probability $B(E3; 3_1^- \to 0_1^+)$ of the $E_x = 2970$\,keV $3_1^-$ state via the Recoil-Distance Doppler-Shift (RDDS) plunger method in the $^{40}\mathrm{Ca}(^{32}\mathrm{S}, 2\alpha)^{64}\mathrm{Ge}$ reaction at $136$\,MeV using AGATA coupled to EUCLIDES, SAURON, and the LNL Plunger. New multi-tier microscopic calculations---combining exact $^{56}\mathrm{Ni}$-core \texttt{KSHELL} spectroscopy ($B(E3)=2267.6\,e^2\mathrm{fm}^6 = 9.32$\,W.u., $\tau = 18.05$\,ps), 4-quantum-number fermionic DMRG (up to Fiedler-ordered $\chi=384$), coupled $\mathrm{SO}(88)/\mathrm{U}(44)$ Hartree--Fock--Bogoliubov (HFB), and $^{40}\mathrm{Ca}$-core VS-IMSRG $\mathrm{SO}(120)/\mathrm{U}(60)$ HFB---quantitatively uncover both ingredients omitted in axial Gogny SCCM ($551\,e^2\mathrm{fm}^6 = 2.26$\,W.u.): (i) a $5.73\times$ surge in cross-shell $p\text{--}n$ mutual information $I_{ij}(fp \leftrightarrow 0g_{9/2})$ with pure same-sign proton--neutron $E3$ interference ($M_p M_n > 0$, exact $2.000\times$ coherent doubling), a $Q_{3,0}$ $p\text{--}n$ doorway lowering from $3.6\text{--}3.8$\,MeV to $2.930$\,MeV, and $100\%$ $Z'=N'$ $pn$-pair condensation in the negative-parity $0g_{9/2}^1$ band, and (ii) triaxial $\gamma$-softness ($\gamma_{\mathrm{full}} = 19.72^\circ$) reinforced by $1.5375$ $0f_{7/2}$ core-breaking holes. In the same dataset ($7$\,days requested), AGATA will improve the precision of low-lying positive-parity lifetimes ($2_1^+, 2_2^+, 4_1^+$) to constrain triaxiality, measure the angular distribution and linear polarization of the $2068$\,keV $3_1^- \to 2_1^+$ ($E1+M2$) branch to probe isospin mixing, and map the co-populated $^{72}\mathrm{Kr}^*$ evaporation quadrant ($A = 60\text{--}70$, $T_z = 0\text{--}2$: $^{64,66,68}\mathrm{Ge}$, $^{66}\mathrm{As}$, $^{68,70}\mathrm{Se}$) for zero-systematic $N=Z$ vs.\ $N>Z$ benchmarks.
+\end{abstract}
+
+% =========================================================================
+\section{Scientific Motivation and Literature Context}
+% =========================================================================
+
+Reflection-asymmetric (octupole) nuclear correlations bear directly on nuclear binding, spectroscopy, cluster decay, and searches for permanent electric dipole moments beyond the Standard Model \cite{Butler1996,Butler2016,Cao2020}. Microscopically, octupole collectivity arises from $\Delta l = \Delta j = 3$ particle--hole couplings between opposite-parity orbitals near the Fermi surface, occurring near nucleon numbers $34, 56, 88,$ and $134$. Along the $N = Z$ line---specifically around $N = Z \approx 34$ ($1p_{3/2} \leftrightarrow 0g_{9/2}$) and $N = Z \approx 56$ ($1d_{5/2} \leftrightarrow 0h_{11/2}$)---protons and neutrons occupy identical shells, creating optimal conditions for coherent, in-phase proton--neutron octupole collectivity.
+
+\begin{table}[t]
+\centering
+\caption{Selected experimental and theoretical octupole $B(E3; 3_1^- \to 0_1^+)$ benchmarks illustrating single-species semi-magic strength ($^{146}\mathrm{Gd}$), neutron-dominated shell mixing ($^{96}\mathrm{Zr}$), and $N \approx Z$ / self-conjugate $N=Z$ coherent enhancement ($^{114}\mathrm{Xe}$, $^{64}\mathrm{Zn}$, $^{64}\mathrm{Ge}$).}
+\label{tab:octupole_lit}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrp{7.8cm}}
+\toprule
+Nucleus & $(Z, N)$ & $E_x(3_1^-)$ & $B(E3)_{\mathrm{exp}}$ (W.u.) & Key Structure / Theory Benchmark \\
+\midrule
+$^{146}\mathrm{Gd}$ & $(64, 82)$ & $1.579$\,MeV & $37$ \cite{Kibedi2002} & Proton $\pi(0h_{11/2} 1d_{5/2}^{-1})_{3^-}$ closed-$N$ benchmark \\
+$^{96}\mathrm{Zr}$  & $(40, 56)$ & $1.897$\,MeV & $57(4)\to 42(3)$ \cite{Kibedi2002,Iskra2019} & MCSM: $59\%$ neutron weight, all orbital amplitudes in phase \\
+$^{114}\mathrm{Xe}$ & $(54, 60)$ & $1.624$\,MeV & $77(27)$ \cite{DeAngelis2002} & Gogny D1S axial SCCM $\approx 20$\,W.u.\ ($\sim 4\times$ underprediction) \cite{RodriguezPers} \\
+$^{64}\mathrm{Zn}$  & $(30, 34)$ & $2.998$\,MeV & Enhanced \cite{Robledo2011} & Axial $(\beta_2,\beta_3)$ GCM requires large shape mixing \cite{Robledo2011} \\
+$^{64}\mathrm{Ge}$  & $(32, 32)$ & $2.970$\,MeV & \textbf{This LOI} & Axial SCCM $2.26$\,W.u.\ ($551\,e^2\mathrm{fm}^6$); \texttt{KSHELL} $9.32$\,W.u.\ ($2267.6\,e^2\mathrm{fm}^6$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:octupole_lit} summarizes the systematics across these benchmark regions. In closed-neutron-shell $^{146}\mathrm{Gd}$, $B(E3) = 37$\,W.u.\ is carried predominantly by the proton $\pi(0h_{11/2} 1d_{5/2}^{-1})$ excitation. In $^{96}\mathrm{Zr}$ ($E_x(3_1^-) = 1.897$\,MeV, $B(E3) = 57(4)$\,W.u.\ \cite{Kibedi2002}, recently revised to $42(3)$\,W.u.\ \cite{Iskra2019}), Monte Carlo Shell Model (MCSM) calculations show that individual proton and neutron particle--hole amplitudes interfere constructively with $59\%$ neutron dominance, yet whether the proton and neutron modes are dynamically correlated with one another remains an open question \cite{Iskra2019}. Moving to $N \approx Z$ $^{114}\mathrm{Xe}$ ($E_x = 1.624$\,MeV), the experimental strength reaches $77(27)$\,W.u.\ \cite{DeAngelis2002}---nearly double $^{146}\mathrm{Gd}$, whereas Gogny D1S SCCM predicts only $\approx 20$\,W.u.\ \cite{RodriguezPers}.
+
+In the lighter $N = Z$ nucleus $^{64}\mathrm{Ge}$, a well-established negative-parity band built on the $3_1^-$ level at $E_x = 2970$\,keV decays via the $2970$\,keV ($E3$, $I_\gamma = 5\%$) transition to the $0_1^+$ ground state and the $2068$\,keV ($E1+M2$, $I_\gamma = 100\%$) transition to the $2_1^+$ state ($902$\,keV), fed from above by the $5_1^-$ level ($\tau = 16.8$\,ps, $E_x = 3717$\,keV) via a $747$\,keV $E2$ transition ($I_\gamma = 2.2\%$) \cite{Ennis1991,Farnea2003}. Pairing-plus-quadrupole-octupole shell-model calculations by Kaneko, Hasegawa, and Mizusaki \cite{Kaneko2002} showed that $^{64}\mathrm{Ge}$ sits right below a critical octupole instability ($\chi_{03} = 0.275$\,MeV vs.\ $\chi_{03}^{\mathrm{crit}} = 0.30$\,MeV), displaying an irregular $3^-, 5^-, 7^-$ level sequence characteristic of combined quadrupole--octupole softness \cite{Petrovici1983,Skalski1990,Kaneko2002,Yamagami2001}. Moreover, axial Gogny D1S SCCM calculations (with particle-number, parity, and angular-momentum projection along $(\beta_2, \beta_3)$ \cite{RodriguezPers}) yield $E_x(3_1^-) = 4.3$\,MeV and $B(E3; 3_1^- \to 0_1^+) = 551\,e^2\mathrm{fm}^6$ ($2.26$\,W.u.), mirroring the $\sim 4\times$ underprediction seen in $^{114}\mathrm{Xe}$.
+
+\paragraph{Secondary Spectroscopy Goals (Triaxiality, $T=0$ $pn$ Alignment, and Isospin Mixing).}
+Beyond the primary $B(E3)$ measurement, the same dataset addresses two closely related questions in $N = Z$ nuclear structure:
+\begin{enumerate}
+    \item \emph{Precision $E2$ Lifetimes and Triaxiality ($2_1^+, 2_2^+, 4_1^+$):} Previous knockout RDM measurements by Starosta \emph{et al.}\ \cite{Starosta2007} left low-lying lifetimes with $\sim 30\%$ uncertainties. Beyond-mean-field and shell-model studies predict $\gamma$-softness and triaxiality ($\beta_2 = 0.22$, $\gamma \approx -27^\circ$ \cite{Yamagami2001,Srivastava2017}) in $^{64}\mathrm{Ge}$, together with strong isoscalar $T=0$ proton--neutron pairing in $0g_{9/2}$ \cite{Cederwall2011,Frauendorf2014}---such as the aligned $\pi(0g_{9/2})\otimes\nu(0g_{9/2})$ ($I=9$) band in $^{66}\mathrm{As}$ \cite{Grzywacz2001} expected to reorient rotation from the intermediate axis ($\gamma = -30^\circ$) to the short axis ($\gamma > 0$). Accurate $B(E2)$ rates in $^{64}\mathrm{Ge}$ fix the triaxial core baseline for future $^{66}\mathrm{As}$ spectroscopy.
+    \item \emph{Isospin Mixing via the $2068$\,keV $E1+M2$ Transition:} Because isoscalar ($\Delta T = 0$) $E1$ transitions are forbidden in self-conjugate $N = Z$ nuclei, measuring the angular distribution and linear polarization of the $2068$\,keV ($3_1^- \to 2_1^+$) transition with AGATA directly extracts the $E1/M2$ mixing ratio $\delta$ and $T=1$ isospin mixing in the $3_1^-$ state, extending the Farnea \emph{et al.}\ \cite{Farnea2003} observation of $93\%\,M2$ character in the $1665$\,keV $5_1^- \to 4_1^+$ transition.
+\end{enumerate}
+
+% =========================================================================
+\section{Microscopic Theoretical Backing}
+% =========================================================================
+
+To go beyond the axial $(\beta_2, \beta_3)$ and factorized ($pp+nn$) limitations of Gogny D1S SCCM ahead of the experiment, we performed a coordinated four-tier study of $^{64}\mathrm{Ge}$ in the $fp + 0g_{9/2}$ valence space ($N=44$ above $^{56}\mathrm{Ni}$ with JUN45 \cite{Honma2009}, and $N=60$ above $^{40}\mathrm{Ca}$ using VS-IMSRG \cite{Stroberg2019} from chiral EM500 N3LO): (i) exact $M$-scheme \texttt{KSHELL} diagonalization \cite{Shimizu2019} ($\dim \approx 1.83\times 10^6$), (ii) 4-quantum-number $(Z, N, M_2, P)$ fermionic DMRG ($\chi = 384$), (iii) unconstrained coupled $\mathrm{SO}(2N)/\mathrm{U}(N)$ Grassmannian HFB with $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ Onishi particle-number projection (PNP) and full harmonic-oscillator (HO) $r^2 Y_{2\mu}$ quadrupole invariants, and (iv) a parity-coupled VMI+Coriolis collective model.
+
+\subsection{Primary \texorpdfstring{$B(E3; 3_1^- \to 0_1^+)$}{B(E3; 3- -> 0+)} Predictions and Plunger Flight Scales}
+
+Using CODATA constants ($\hbar c = 197.3270$\,MeV$\cdot$fm, $B_W(E3) = 243.3024\,e^2\mathrm{fm}^6$ at $A=64$), the $2970$\,keV $E3$ branch ($b(E3) = 5/105 = 4.7619\%$), and the LOI recoil velocity $\beta = 0.0407$ ($v = 12.2016\,\mu\mathrm{m/ps}$), Table~\ref{tab:e3_plunger} and Fig.~\ref{fig:loi_rdds_bateman} map the theoretical $B(E3)$ predictions directly onto $\tau(3_1^-)$, the mean plunger decay length $v\tau$, and the direct/fed RDDS decay curves.
+
+\begin{table}[t]
+\centering
+\caption{Predicted $B(E3; 3_1^- \to 0_1^+)$ strengths, lifetimes $\tau(3_1^-)$ ($E_\gamma = 2.970$\,MeV, $b(E3)=5/105$), mean recoil flight lengths $v\tau$ at $\beta = 0.0407$ ($v = 12.2016\,\mu\mathrm{m/ps}$), and implied $B(M2; 3_1^- \to 2_1^+)$ if the $2068$\,keV branch were $93\%\,M2$ ($1\text{ W.u.}(M2)=26.416\,\mu_N^2\mathrm{fm}^2$).}
+\label{tab:e3_plunger}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model / Scenario & $B(E3)$ ($e^2\mathrm{fm}^6$) & $B(E3)$ (W.u.) & $T(E3)$ ($\mathrm{s}^{-1}$) & $\tau$ (ps) & $v\tau$ ($\mu\mathrm{m}$) & $B(M2)_{93\%}$ \\
+\midrule
+Gogny D1S axial SCCM (Ref.\ \cite{RodriguezPers}) & $551.0$ & $2.26$ & $6.411\times 10^8$ & $74.28$ & $906.3$ & $0.88$\,W.u. \\
+LOI $\times 4$ rescaled upper estimate & $2187.0$ & $8.99$ & $2.545\times 10^9$ & $18.71$ & $228.3$ & $3.50$\,W.u. \\
+\textbf{\texttt{KSHELL} ($^{56}\mathrm{Ni}$, $e_{\mathrm{eff}}=1.7/0.7$)} & \textbf{2267.6} & \textbf{9.32} & $\mathbf{2.638\times 10^9}$ & \textbf{18.05} & \textbf{220.2} & \textbf{3.63\,W.u.} \\
+Core-polarized benchmark ($15.0$\,W.u.) & $3649.5$ & $15.00$ & $4.246\times 10^9$ & $11.21$ & $136.8$ & $5.84$\,W.u. \\
+Collective VMI + $K^\pi=0^-/1^-$ Coriolis & $5304.0$ & $21.80$ & $6.171\times 10^9$ & $7.72$ & $94.1$ & $8.48$\,W.u. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three key conclusions emerge for the experiment:
+\begin{itemize}
+    \item Our exact $^{56}\mathrm{Ni}$-core \texttt{KSHELL} calculation yields $E_x(3_1^-) = 2608$\,keV and $B(E3) = \mathbf{2267.6\,e^2\mathrm{fm}^6}$ ($\mathbf{9.32}$\textbf{\,W.u.}), matching the LOI's $\times 4$ rescaled estimate ($2187\,e^2\mathrm{fm}^6$) within $3.7\%$ and corresponding to $\tau(3_1^-) = 18.05$\,ps ($v\tau = 220.2\,\mu\mathrm{m}$).
+    \item Because the frozen $^{56}\mathrm{Ni}$ core omits cross-shell $\Delta l = 1$ ($0f_{7/2}\leftrightarrow 0g_{9/2}$) and $0d_{5/2}\leftrightarrow 0f_{7/2}$ core-polarization channels, core-breaking and collective octupole mixing can raise $B(E3)$ toward $15\text{--}21.8$\,W.u.\ ($\tau \approx 7.7\text{--}11.2$\,ps, $v\tau \approx 94\text{--}137\,\mu\mathrm{m}$). Including short plunger distances around $80\text{--}150\,\mu\mathrm{m}$ alongside the $200\text{--}1000\,\mu\mathrm{m}$ range guarantees sensitivity across the entire theoretical window ($7.7\text{--}74$\,ps, up to the $110$\,ps $E1$-hindered estimate).
+    \item \emph{Lifetime--Polarization Synergy ($B(M2)$ Upper-Limit Bound):} As shown in Table~\ref{tab:e3_plunger}, if the $2068$\,keV $3_1^- \to 2_1^+$ transition carried a $93\%\,M2$ share (matching the $5_1^- \to 4_1^+$ benchmark \cite{Farnea2003}), $B(E3) \ge 9$\,W.u.\ ($\tau \le 18.7$\,ps) would force $B(M2) \ge 3.50$\,W.u.\ (and $5.84\text{--}8.48$\,W.u.\ at $15\text{--}21.8$\,W.u.), far above typical $M2$ transition strengths ($\lesssim 1$\,W.u.). Measuring $\tau(3_1^-) \lesssim 20$\,ps therefore directly implies a sizable isospin-forbidden $E1$ admixture ($> 7\%$) in the $2068$\,keV branch, sharpening the AGATA polarization observable.
+\end{itemize}
+
+\subsection{Positive-Parity \texorpdfstring{$E2$/$M1$}{E2/M1} Benchmarks and Triaxiality}
+
+Table~\ref{tab:e2_kshell} reports our $^{56}\mathrm{Ni}$-core \texttt{KSHELL} $B(E2)$ strengths ($e_p=1.5, e_n=0.5$, $1\text{ W.u.}(E2, A=64) = 15.2064\,e^2\mathrm{fm}^4$) and lifetimes at both theoretical and experimental $\gamma$-ray energies. Equal-and-opposite spectroscopic quadrupole moments, $Q(2_1^+) = -24.81\,e\text{\,fm}^2$ vs.\ $Q(2_2^+) = +23.84\,e\text{\,fm}^2$ (with $Q(4_1^+) = -13.87\,e\text{\,fm}^2$), paired with strong $2_2^+\to 2_1^+$ ($9.31$\,W.u.) and weak $2_2^+\to 0_1^+$ ($0.96$\,W.u.) decays, confirm pronounced triaxiality. Moreover, isospin conservation suppresses $B(M1; 2_2^+ \to 2_1^+) = 7.530\times 10^{-6}\,\mu_N^2$, leaving the $677$\,keV $2_2^+\to 2_1^+$ transition nearly pure $E2$. Full-HO $r^2 Y_{2\mu}$ Grassmannian HFB in the $^{56}\mathrm{Ni}$ core likewise yields a genuinely triaxial ground state ($Q_{\mathrm{full}} = 24.75$, $\gamma_{\mathrm{full}} = 19.72^\circ$; intra-subshell $\gamma_{\mathrm{intra}} = 32.85^\circ$).
+
+\begin{table}[t]
+\centering
+\caption{\texttt{KSHELL} ($^{56}\mathrm{Ni}$ core, JUN45, $e_{\mathrm{eff}} = 1.5, 0.5$) positive-parity $E2$ transition probabilities and lifetimes evaluated at \texttt{KSHELL} and experimental $\gamma$ energies.}
+\label{tab:e2_kshell}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Transition & $E_\gamma^{\mathrm{KSH}}$ (MeV) & $E_\gamma^{\mathrm{Exp}}$ (MeV) & $B(E2\downarrow)$ ($e^2\mathrm{fm}^4$) & $B(E2\downarrow)$ (W.u.) & $\tau_{\mathrm{KSH}}$ (ps) & $\tau_{\mathrm{Exp}}$ (ps) \\
+\midrule
+$2_1^+ \to 0_1^+$ & $0.791$ & $0.902$ & $225.755$ & $14.85$ & $11.68$ & $\mathbf{6.07}$ \\
+$2_2^+ \to 0_1^+$ & $1.176$ & $1.579$ & $14.619$  & $0.96$  & ---     & --- \\
+$2_2^+ \to 2_1^+$ ($E2+M1$) & $0.385$ & $0.677$ & $141.554$ & $9.31$  & $23.95^{\dagger}$ & $\mathbf{4.99}^{\dagger}$ \\
+$4_1^+ \to 2_1^+$ & $1.251$ & $1.151$ & $296.385$ & $19.49$ & $0.90$  & $\mathbf{1.36}$ \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^{\dagger}$Total $2_2^+$ lifetime including both $2_2^+\to 0_1^+$ and $2_2^+\to 2_1^+$ ($E2+M1$) decay branches.}
+\end{tabular}
+\end{table}
+
+Evaluating Table~\ref{tab:e2_kshell} with the same core-polarized effective charges $(e_p, e_n) = (1.7, 0.7)$ adopted in Table~\ref{tab:e3_plunger} lowers the predicted lifetimes at experimental energies to $\tau_{\mathrm{Exp}}(2_1^+) = 4.21$\,ps (within $1\sigma$ of the experimental $3.8(6)$\,ps) and $\tau_{\mathrm{Exp}}(4_1^+) = 0.95$\,ps ($948$\,fs).
+
+\paragraph{Direct $^{66}\mathrm{As}$ ($5p+5n$) Axis-Reorientation \& Isoscalar $pn$ Benchmark.}
+To test the secondary $^{66}\mathrm{As}$ rotational-flip hypothesis directly inside our companion Grassmannian HFB framework ($^{56}\mathrm{Ni}$-core $fp + 0g_{9/2}$ space), we compare odd--odd topologically blocked $\mathrm{O}^-(44)/\mathrm{U}(22)\times\mathrm{O}^-(44)/\mathrm{U}(22)$ and unconstrained $pn$-coupled $\mathrm{SO}(88)/\mathrm{U}(44)$ states. Blocking the unpaired $(p,n)$ pair in $1p_{3/2}$ aligns $\langle\mathbf{J}\rangle$ along the quadrupole long axis, $\mathrm{PA}(|J_s|,|J_i|,|J_l|) = (0.00, 0.00, 2.74)\,\hbar$ ($E_{\mathrm{HFB}} = -32.9823$\,MeV, $\gamma_{\mathrm{full}} = 5.49^\circ$). Promoting it to $p(0g_{9/2})\otimes n(0g_{9/2})$ lowers the energy by $2.400$\,MeV ($-35.3826$\,MeV), locks strong triaxiality ($Q_{\mathrm{full}} = 32.275$, $\gamma_{\mathrm{full}} = 27.42^\circ$, matching the $\gamma \approx 27^\circ$ regime discussed in Section~1), and cleanly flips $\langle\mathbf{J}\rangle$ onto the short axis $(7.90, 0.00, 0.00)\,\hbar$ (growing to $(10.24, 0.00, 0.00)\,\hbar$ at $\hbar\omega = 0.40$\,MeV, $\gamma_{\mathrm{full}} = 28.05^\circ$). Furthermore, in coupled $\mathrm{SO}(88)/\mathrm{U}(44)$ at $\omega=0$, $^{66}\mathrm{As}$ spontaneously condenses into a pure $T=0$ $pn$-pair superfluid ($\|\Delta_{pn}\|_F = 1.62$\,MeV with $\|\Delta_{pp}\|_F = \|\Delta_{nn}\|_F = 0$, $P(Z'=N') = 1.0000$, $E_{\mathrm{HFB}} = -35.9428$\,MeV) before Coriolis alignment breaks the $pn$ pair at $\hbar\omega = 0.40$\,MeV.
+
+\subsection{Direct Mechanism of Coherent Proton--Neutron Enhancement}
+
+Our microscopic models expose the exact many-body mechanism missing from axial factorized mean-field theories:
+\begin{enumerate}
+    \item \emph{4-QN Fermionic DMRG ($\chi=384$) Entanglement, Fiedler $p\text{--}n$ Quartet Reordering, \& Same-Sign $M_p M_n > 0$ Doubling:} From $0_1^+$ ($E=-30.05608$\,MeV, $\langle n(0g_{9/2})\rangle = 0.4108$) to $3_1^-$ ($E=-25.68643$\,MeV, $\langle n(0g_{9/2})\rangle = 1.1981$), time-reversed $(m,-m)$ Kramers pairing drops by $3.41\times$ ($\sum_{\mathrm{Kramers}} I_{ij}: 1.6501 \to 0.4844$) while cross-shell proton--neutron octupole entanglement jumps by \textbf{5.73$\times$} ($\sum I_{pn:\,fp\leftrightarrow 0g_{9/2}}: 0.0488 \to 0.2793$), led by a $23.3\times$ surge in the $\nu 0f_{5/2}(m=-\tfrac{3}{2}) \leftrightarrow \pi 0g_{9/2}(m=+\tfrac{5}{2})$ correlation ($I_{ij} = 0.02751$, Fig.~\ref{fig:dmrg}). Reordering the 1D chain by the Fiedler vector of $I_{ij}$ ($\lambda_2 = 0.018122$) interleaves $(p,n)$ Kramers quartets along the lattice and yields an immediate $+333.1$\,keV variational improvement at $\chi = 384$ ($E(0_1^+) = -30.38914$\,MeV in a single sweep). Evaluating the separate proton and neutron $E3$ transition operators directly on the converged 4-QN DMRG states (unit-$R^3$ angular MPO scale, $36$ terms each) gives \emph{strictly in-phase} amplitudes
+    \[
+        M_p = +0.037019, \qquad M_n = +0.108136 \qquad (M_p M_n = +0.004003 > 0).
+    \]
+    For standard effective charges $(e_p, e_n) = (1.5, 0.5)$, the weighted amplitudes match ($e_p M_p \approx 0.0555$, $e_n M_n \approx 0.0541$), so the constructive cross-term $2 e_p e_n M_p M_n = 0.006005$ produces an exact \textbf{2.000$\times$ doubling} of $B(E3)$ over the incoherent proton-plus-neutron sum ($1.983\times$ for $(1.7, 0.7)$).
+    \item \emph{Exact HO $r^3 Y_{3\mu}$ Sum Rule \& Microscopic $Q_{3,0}$ Doorway Splitting:} Evaluating the harmonic-oscillator $r^3 Y_{3\mu}$ non-energy-weighted sum rule (NEWSR, $b^2 = 4.0460\,\mathrm{fm}^2$) on the $^{56}\mathrm{Ni}$-core ground state gives $S_{\mathrm{NEWSR}}(E3) = 5347.1\,e^2\mathrm{fm}^6$ ($21.98$\,W.u.\ bare; $13367.8\,e^2\mathrm{fm}^6 = 54.94$\,W.u.\ at $e_{\mathrm{eff}}=(1.5,0.5)$), of which $94.4\%$ ($20.75$\,W.u.\ bare) originates in the stretched $1p_{3/2} \leftrightarrow 0g_{9/2}$ channel. Diagonalizing the bare JUN45 interaction in the $2\times 2$ $\{p\text{-}Q_{3,0},\, n\text{-}Q_{3,0}\}$ particle--hole doorway subspace gives
+    \begin{equation*}
+    \begin{aligned}
+        H_{Q_3} &= \begin{pmatrix} 3.780 & -0.747 \\ -0.747 & 3.586 \end{pmatrix}\,\mathrm{MeV} \\
+        &\Longrightarrow\; E_- = \mathbf{2.930\,\mathrm{MeV}}\;\big(v_- = [-0.660,-0.751]\big),\quad E_+ = 4.437\,\mathrm{MeV},
+    \end{aligned}
+    \end{equation*}
+    directly explaining how the attractive $V_{pn} = -0.747$\,MeV isoscalar coupling pushes the symmetric $(p+n)$ doorway right down to the experimental $2.970$\,MeV level (carrying $9.58$\,W.u.\ bare and $40.99$\,W.u.\ effective doorway capacity). Opening the $^{40}\mathrm{Ca}$ core nearly triples the bare sum rule ($21.98 \to 59.44$\,W.u.) by unlocking $29.13$\,W.u.\ in the $0f_{7/2} \leftrightarrow 0g_{9/2}$ channel.
+    \item \emph{Pure $Z'=N'$ $pn$-Pair Condensation \& $^{40}\mathrm{Ca}$-Core $0f_{7/2}$ Core Breaking:} Inside our coupled $\mathrm{SO}(88)/\mathrm{U}(44)$ HFB solver---which preserves general $p\text{--}n$ Bogoliubov mixing forbidden in factorized $pp+nn$ codes---the aligned negative-parity $0g_{9/2}^1$ state ($\hbar\omega = 0.20$\,MeV, $\|\Delta\|_F = 2.8389$\,MeV) relaxes into a \textbf{100.00\%} $Z'=N'$ $pn$-pair condensate under exact $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ Onishi projection. Meanwhile, $^{40}\mathrm{Ca}$-core chiral EM500 N3LO VS-IMSRG ($\mathrm{SO}(120)/\mathrm{U}(60)$) HFB reveals $1.5375$ $0f_{7/2}$ core-breaking holes ($h_p = 0.7569$, $h_n = 0.7806$) and cross-shell density norm $\|P_{0f_{7/2}}\rho P_{fp}\|_F = 1.0992$, driving a $5.67\times$ increase in full-HO $Q_{\mathrm{tot}}$ ($5.324 \to 30.173$).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig3_dmrg_correlation_anatomy.pdf}
+\caption{Exact 4-QN $(Z, N, M_2, P)$ fermionic DMRG ($\chi=384$) two-orbital mutual information $I_{ij}$ comparing the $0_1^+$ ground state and $3_1^-$ octupole state in $^{64}\mathrm{Ge}$: Kramers time-reversed pairing collapses by $3.41\times$ while cross-shell $p\text{--}n$ $fp \leftrightarrow 0g_{9/2}$ entanglement increases by $5.73\times$, driving constructive $M_p M_n > 0$ $E3$ coherence.}
+\label{fig:dmrg}
+\end{figure}
+
+\subsection{Broader Multi-Channel Physics Reach in the \texorpdfstring{$^{72}\mathrm{Kr}^*$}{72Kr*} Compound Reaction}
+
+While $^{64}\mathrm{Ge}$ ($2\alpha$) is the primary target, the fusion--evaporation reaction $^{32}\mathrm{S}(16,16) + {}^{40}\mathrm{Ca}(20,20) \to {}^{72}\mathrm{Kr}^*(36,36)$ at $E_{\mathrm{lab}} = 136$\,MeV ($E_{\mathrm{ent}} = 125$\,MeV, $E_{\mathrm{mid}} \approx 119$\,MeV; $E_{\mathrm{cm}} = 66.11\text{--}69.44$\,MeV, grazing angular momentum $\ell_{\mathrm{gr}} \approx 37\text{--}41\,\hbar$ above the Coulomb barrier $V_C \approx 48.1$\,MeV; $Q_{\mathrm{fus}} \approx -6.92$\,MeV, excitation energy $E^* \approx 59\text{--}62.5$\,MeV) populates an entire $N \approx Z$ and $T_z = 0, +1, +2$ nuclear-structure laboratory across $Z = 30\text{--}34$, $N = 32\text{--}36$ in the same 7-day dataset. Combined forward/backward charged-particle identification with EUCLIDES and SAURON isolates these exit channels offline at zero additional beam cost, transforming a single measurement into both an isospin-resolved physics campaign (Table~\ref{tab:kr72_channels}) and an internally self-calibrated experiment (Fig.~\ref{fig:loi_plunger_tz}(b)).
+
+\begin{table}[t]
+\centering
+\caption{Broader multi-channel physics and in-beam calibration reach simultaneously populated in the $^{32}\mathrm{S} + {}^{40}\mathrm{Ca} \to {}^{72}\mathrm{Kr}^*$ ($E^* \approx 59$\,MeV) fusion--evaporation dataset.}
+\label{tab:kr72_channels}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllrp{7.1cm}}
+\toprule
+Channel & Residual & $(Z, N)$ & $T_z$ & Physics / Experimental Role \\
+\midrule
+$2\alpha$ & $^{64}\mathrm{Ge}$ & $(32, 32)$ & $0$ & Primary $B(E3; 3_1^- \to 0_1^+)$, $2_1^+/2_2^+/4_1^+$ $B(E2)$, triaxiality, and $2068$\,keV $E1/M2$ polarization \\
+$1\alpha 2p$ & $^{66}\mathrm{Ge}$ & $(32, 34)$ & $+1$ & $N=Z+2$ triaxial reference ($\gamma \approx 30^\circ$); high-yield RDDS zero-distance \& $\beta$ calibration \\
+$4p$ & $^{68}\mathrm{Ge}$ & $(32, 36)$ & $+2$ & $N=Z+4$ reference, $0g_{9/2}^2$ backbending, and primary high-statistics plunger / Doppler calibration \\
+$1\alpha pn$ & $^{66}\mathrm{As}$ & $(33, 33)$ & $0$ & Odd--odd $T=0$ $p(0g_{9/2})\otimes n(0g_{9/2})$ pairing and intermediate-to-short axis flip ($I=9$) \\
+$1\alpha / 2p2n$ & $^{68}\mathrm{Se}$ & $(34, 34)$ & $0$ & $N=Z$ oblate--triaxial shape coexistence across the $0g_{9/2}^4$ onset ($Z=N=34$) \\
+$2p$ & $^{70}\mathrm{Se}$ & $(34, 36)$ & $+1$ & $Z=34$ triaxial/oblate coexistence frontier ($\Delta E_{\mathrm{PNP}}=168$\,keV) via $2p$-gated RDDS \\
+$1\alpha 4p$ & $^{64}\mathrm{Zn}$ & $(30, 34)$ & $+2$ & $A=64$ isobaric $3_1^-$ ($2.998$\,MeV) octupole benchmark (Table~\ref{tab:octupole_lit}) \\
+$3p / 3pn$ & $^{69}\mathrm{As} / {}^{68}\mathrm{As}$ & $(33, 36/35)$ & $+3/2, +1$ & High-yield $0g_{9/2}$ band crossings and in-beam AGATA polarization / efficiency checks \\
+$1\alpha 3p / 2\alpha p$ & $^{65}\mathrm{Ga} / {}^{63}\mathrm{Ga}$ & $(31, 34/32)$ & $+3/2, +1/2$ & Odd-$Z$ particle--core $1p_{3/2}/0f_{5/2}/0g_{9/2}$ spectroscopy ($^{65}\mathrm{Ge}$ odd-$n$, $^{60}\mathrm{Zn}$ $\alpha$-core) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To quantify the expected isospin and shell-evolution trends across the principal exit channels inside the same $^{56}\mathrm{Ni}$-core $fp+0g_{9/2}$ Grassmannian HFB framework, Table~\ref{tab:tz_hfb_chain} and Fig.~\ref{fig:loi_plunger_tz}(b) compare converged coupled $\mathrm{SO}(88)/\mathrm{U}(44)$ HFB + $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ Onishi PNP + full-HO $r^2 Y_{2\mu}$ results for $^{64,66,68}\mathrm{Ge}$, $^{64}\mathrm{Zn}$, $^{66}\mathrm{As}$, and $^{68,70}\mathrm{Se}$:
+\begin{itemize}
+    \item \emph{Isospin Quenching of $T=0$ $pn$ Pairing ($T_z = 0 \to +1 \to +2$):} Along $N = Z$ ($T_z = 0$), proton--neutron correlations remain active in both cranked $^{64}\mathrm{Ge}$ ($0g_{9/2}^1$, $\hbar\omega = 0.20$\,MeV, $\|\Delta_{pn}\|_F = 2.01$\,MeV) and static $^{66}\mathrm{As}$ ($\|\Delta_{pn}\|_F = 1.62$\,MeV); moreover, topologically odd-number-parity $\mathrm{O}^-(44)/\mathrm{U}(22)\times\mathrm{O}^-(44)/\mathrm{U}(22)$ HFB in $^{66}\mathrm{As}$ places the aligned triaxial $\pi g_{9/2}\otimes\nu g_{9/2}$ state ($|\langle\mathbf{J}\rangle|=7.90\,\hbar$, $Q_{\mathrm{full}}=32.27$, $\gamma_{\mathrm{full}}=27.42^\circ$) at $E_{\mathrm{PNP}}=-35.3826$\,MeV, $2.400$\,MeV below the prolate $\pi(1p_{3/2})\otimes\nu(1p_{3/2})$ configuration ($\gamma_{\mathrm{full}}=5.49^\circ$). Stepping away from $N = Z$ to $^{66}\mathrm{Ge}$ ($T_z=+1$) and $^{68}\mathrm{Ge}$ ($T_z=+2$) completely quenches the $pn$ pair condensate ($\|\Delta_{pn}\|_F = 0$), restoring pure isovector pairing ($\|\Delta_{pp}\|_F = 3.05$\,MeV in $^{66}\mathrm{Ge}$; $2.97/4.22$\,MeV in $^{68}\mathrm{Ge}$).
+    \item \emph{Rapid $0g_{9/2}$ Intruder Onset \& $Z=34$ Shape Coexistence:} While static $^{64}\mathrm{Ge}$ rests in the $0g_{9/2}^0$ configuration ($\gamma_{\mathrm{full}} = 19.72^\circ$), adding two or four neutrons drives $\langle n(0g_{9/2})\rangle$ sharply upward to $2.8018$ in $^{66}\mathrm{Ge}$ (locking maximal triaxiality at $\gamma_{\mathrm{full}} = 29.87^\circ$, $Q_{\mathrm{full}} = 32.97$) and $3.7243$ in $^{68}\mathrm{Ge}$ ($\gamma_{\mathrm{full}} = 25.17^\circ$, $Q_{\mathrm{full}} = 33.35$), bridging toward $^{68}\mathrm{Se}$ ($\langle n(0g_{9/2})\rangle = 4.0000$, $Q_{\mathrm{full}} = 39.33$, $\gamma_{\mathrm{full}} = 34.53^\circ$). Stepping two neutrons further to $^{70}\mathrm{Se}$ ($2p$, $T_z=+1$) produces genuine triaxial/pure-oblate coexistence separated by only $168$\,keV in $E_{\mathrm{PNP}}$ ($\gamma_{\mathrm{full}} = 39.62^\circ$ with $\langle n(0g_{9/2})\rangle = 5.1805$ vs.\ pure axial oblate $\gamma_{\mathrm{full}} = 60.00^\circ$ with $\langle n(0g_{9/2})\rangle = 3.8793$). In contrast, the $A=64$ isobar $^{64}\mathrm{Zn}$ ($T_z=+2$) converges to a strictly axial prolate minimum ($\gamma_{\mathrm{full}} = 0.00^\circ$) with strong pure-neutron pairing ($\|\Delta_{nn}\|_F = 5.82$\,MeV), isolating the unique triaxial $N=Z$ entrance structure of $^{64}\mathrm{Ge}$.
+    \item \emph{Peak $N=Z$ $E3$ Doorway Capacity Across Co-Populated Channels:} Evaluating the exact HO $r^3 Y_{3\mu}$ sum rule and $2\times 2$ $Q_{3,0}$ doorway splitting across all seven even--even $^{72}\mathrm{Kr}^*$ channels (Table~\ref{tab:broader_e3_doorway}) confirms that $^{64}\mathrm{Ge}$ ($2\alpha, T_z=0$) maximizes every octupole metric simultaneously---bare proton sum rule ($21.98$\,W.u.\ vs.\ $12.3\text{--}15.6$\,W.u.), attractive $p\text{--}n$ coupling ($V_{pn}=-0.747$\,MeV), and symmetric doorway capacity ($40.99$\,W.u.\ at $E_-=2.930$\,MeV)---because both $0g_{9/2}$ shells remain unblocked against $1p_{3/2}\to 0g_{9/2}$ transitions whereas $N=34\text{--}36$ neighbors carry $1.32\text{--}3.88$ blocking $0g_{9/2}$ nucleons. Comparing $^{64}\mathrm{Ge}$ directly against $^{66}\mathrm{Ge}$ ($1\alpha 2p, N=34$), $^{68}\mathrm{Ge}$ ($4p, N=36$), and $^{64}\mathrm{Zn}$ ($1\alpha 4p, T_z=+2$) within the same plunger run removes cross-experiment systematics.
+    \item \emph{In-Beam Calibration Benefit:} The strongly populated $4p$ ($^{68}\mathrm{Ge}$), $1\alpha 2p$ ($^{66}\mathrm{Ge}$), and $3p$ ($^{69}\mathrm{As}$) channels provide abundant yrast $\gamma$ transitions to cross-check the recoil velocity $\beta$, plunger zero-distance offset, and EUCLIDES/SAURON particle-veto efficiencies under identical target conditions.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Coupled $\mathrm{SO}(88)/\mathrm{U}(44)$ Grassmannian HFB, $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ Onishi PNP, and full-HO $r^2 Y_{2\mu}$ comparison across the $^{72}\mathrm{Kr}^*$ evaporation channels ($^{56}\mathrm{Ni}$ core, JUN45 with $(A/58)^{-0.3}$ scaling). All states converge with idempotency $\|\mathcal{R}^2-\mathcal{R}\|_F \le 5.3\times 10^{-13}$ and PNP sum-rule error $|\sum P E - E_{\mathrm{HFB}}| \le 3.6\times 10^{-13}$\,MeV.}
+\label{tab:tz_hfb_chain}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Nucleus & Channel / State & $T_z$ & $E_{\mathrm{HFB}}$ (MeV) & $E_{\mathrm{PNP}}$ (MeV) & $\langle n(0g_{9/2})\rangle$ & $Q_{\mathrm{full}}$ & $\gamma_{\mathrm{full}}$ & $\|\Delta\|_{pp/nn/pn}$ (MeV) \\
+\midrule
+$^{64}\mathrm{Ge}$ & $2\alpha$, $\omega=0$ & $0$ & $-26.8198$ & $-26.8198$ & $0.0000$ & $24.75$ & $19.72^\circ$ & $0.00/0.00/0.00$ \\
+$^{64}\mathrm{Ge}$ & $2\alpha$, $\hbar\omega=0.20$ & $0$ & $-26.3434$ & $-25.9234$ & $1.0000$ & $26.34$ & $20.27^\circ$ & $0.00/0.00/2.01$ \\
+$^{66}\mathrm{Ge}$ & $1\alpha 2p$, $\omega=0$ & $+1$ & $-34.4019$ & $-34.4894$ & $2.8018$ & $32.97$ & $29.87^\circ$ & $3.05/0.00/0.00$ \\
+$^{68}\mathrm{Ge}$ & $4p$, $\omega=0$ & $+2$ & $-40.2245$ & $-40.4169$ & $3.7243$ & $33.35$ & $25.17^\circ$ & $2.97/4.22/0.00$ \\
+$^{64}\mathrm{Zn}$ & $1\alpha 4p$, $\omega=0$ & $+2$ & $-22.0508$ & $-22.4607$ & $1.3147$ & $22.31$ & $0.00^\circ$ & $0.00/5.82/0.00$ \\
+$^{66}\mathrm{As}$ & $1\alpha pn$, $\omega=0$ & $0$ & $-35.9428$ & $-35.2303$ & $2.1940$ & $32.71$ & $27.52^\circ$ & $0.00/0.00/1.62$ \\
+$^{68}\mathrm{Se}$ & $1\alpha$, $\omega=0$ & $0$ & $-47.5593$ & $-47.5593$ & $4.0000$ & $39.33$ & $34.53^\circ$ & $0.00/0.00/0.00$ \\
+$^{70}\mathrm{Se}$ & $2p$ (min.\ 1) & $+1$ & $-55.5164$ & $-55.8596$ & $5.1805$ & $40.71$ & $39.62^\circ$ & $0.00/3.36/0.00$ \\
+$^{70}\mathrm{Se}$ & $2p$ (min.\ 2) & $+1$ & $-55.2692$ & $-55.6915$ & $3.8793$ & $40.27$ & $60.00^\circ$ & $2.54/0.00/0.00$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Microscopic HO $r^3 Y_{3\mu}$ sum rules ($S_p^{\mathrm{NEWSR}}$ bare proton; $S_{\mathrm{eff}}^{\mathrm{NEWSR}}$ for $e_{\mathrm{eff}}=(1.5,0.5)$) and $2\times 2$ $\{p\text{-}Q_{3,0}, n\text{-}Q_{3,0}\}$ doorway splitting ($V_{pn}, E_-, B(E3)_{\mathrm{sym}}$) across seven co-populated even--even $^{72}\mathrm{Kr}^*$ channels.}
+\label{tab:broader_e3_doorway}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Channel & Nucleus & $T_z$ & $S_p^{\mathrm{NEWSR}}$ (W.u.) & $S_{\mathrm{eff}}^{\mathrm{NEWSR}}$ (W.u.) & $V_{pn}$ (MeV) & $E_-$ (MeV) & $B(E3)_{\mathrm{sym}}$ (W.u.) \\
+\midrule
+$3\alpha$ & $^{60}\mathrm{Zn}$ & $0$ & $15.58$ & $38.95$ & $-0.479$ & $5.222$ & $22.75$ \\
+$2\alpha 2p$ & $^{62}\mathrm{Zn}$ & $+1$ & $14.74$ & $38.24$ & $-0.676$ & $3.724$ & $22.83$ \\
+$1\alpha 4p$ & $^{64}\mathrm{Zn}$ & $+2$ & $13.36$ & $35.52$ & $-0.606$ & $2.809$ & $16.32$ \\
+\textbf{$2\alpha$} & \textbf{$^{64}\mathrm{Ge}$} & $\mathbf{0}$ & \textbf{21.98} & \textbf{54.94} & $\mathbf{-0.747}$ & \textbf{2.930} & \textbf{40.99} \\
+$1\alpha 2p$ & $^{66}\mathrm{Ge}$ & $+1$ & $13.58$ & $33.63$ & $-0.512$ & $3.637$ & $29.41$ \\
+$4p$ & $^{68}\mathrm{Ge}$ & $+2$ & $13.30$ & $33.68$ & $-0.436$ & $2.932$ & $25.66$ \\
+$2p$ & $^{70}\mathrm{Se}$ & $+1$ & $12.27$ & $31.34$ & $-0.612$ & $5.018$ & $9.89$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_loi_plunger_and_tz.pdf}
+\caption{(a) Simulated RDDS unshifted fraction $R(d) = I_u/(I_u + I_s)$ for the $2970$\,keV $3_1^-$ state at $\beta = 4.07\%$ across Gogny D1S ($2.26$\,W.u.), \texttt{KSHELL} ($9.32$\,W.u.), core-polarized ($15.0$\,W.u.), and VMI+Coriolis ($21.8$\,W.u.) models (Table~\ref{tab:e3_plunger}), with the five proposed plunger distances ($80\text{--}1000\,\mu\mathrm{m}$, $1\sigma$ statistical uncertainty $\sigma_R \le 0.0075$ at $N = 4500$/day) and the short-distance $E2$ region ($20\text{--}50\,\mu\mathrm{m}$). (b) Multi-channel $^{72}\mathrm{Kr}^*$ exit-channel landscape ($\langle n(0g_{9/2})\rangle$ vs.\ full-HO $\gamma_{\mathrm{full}}$ across $T_z = 0, +1, +2$ from Table~\ref{tab:tz_hfb_chain}), showing $N=Z$ $pn$-pair condensates and $^{70}\mathrm{Se}$ triaxial/oblate coexistence ($\Delta E_{\mathrm{PNP}} = 168$\,keV).}
+\label{fig:loi_plunger_tz}
+\end{figure}
+
+% =========================================================================
+\section{Experimental Details}
+% =========================================================================
+
+We will populate $^{64}\mathrm{Ge}$ via the $^{40}\mathrm{Ca}(^{32}\mathrm{S}, 2\alpha)^{64}\mathrm{Ge}$ fusion--evaporation reaction at a continuous beam energy of $136$\,MeV and intensity of $3$\,pnA (chosen to avoid target degradation). Because metallic $^{40}\mathrm{Ca}$ oxidizes rapidly and requires mechanical support, the target ($1.0\text{ mg/cm}^2$ $^{40}\mathrm{Ca}$) is evaporated onto a $2.0\text{ mg/cm}^2$ Au backing facing the beam and capped with a $0.1\text{--}0.2\text{ mg/cm}^2$ Au protection layer. Energy loss in the upstream $2.0\text{ mg/cm}^2$ Au foil lowers the $^{32}\mathrm{S}$ energy to $125$\,MeV at the target entrance---where the $^{40}\mathrm{Ca}(^{32}\mathrm{S}, 2\alpha)^{64}\mathrm{Ge}$ cross section was measured as $640 \pm 70\,\mu\mathrm{b}$ \cite{Ennis1991}---and $119$\,MeV at mid-target. At $3$\,pnA, this yields a total $^{64}\mathrm{Ge}$ production rate of $180$\,pps, with recoil velocity $\beta = v/c = 4.07\%$ ($12.20\,\mu\mathrm{m/ps}$).
+
+Gamma rays will be detected with the AGATA tracking array \cite{Akkoyun2012} in its current LNL configuration, providing both high efficiency and Compton polarimetry / angular distributions for the $2068$\,keV $E1+M2$ transition. Charged-particle channel selection will be provided by the $20$-element forward EUCLIDES $\Delta E\text{--}E$ telescope array \cite{Testov2019} (half-array) combined with the backward annular SAURON silicon detector.
+
+For the RDDS lifetime measurement, recoiling $^{64}\mathrm{Ge}$ nuclei will exit into vacuum and stop in a \textbf{$5.0\,\mathrm{mg/cm}^2$ Cu stopper} mounted in the LNL Plunger device. Stopping the compound residues completely maximizes the Doppler shift separation $\Delta E_\gamma / E_\gamma \approx \beta \cos\theta$ at $2.068$\,MeV between the unshifted (stopped) and shifted (in-flight) components.\footnote{\emph{Technical note for final target/foil preparation:} an alternative $1.2\,\mathrm{mg/cm}^2$ Cu foil corresponds to partial slowing-down (degrader) mode rather than full stopping; the thick $5.0\,\mathrm{mg/cm}^2$ Cu stopper maximizes peak separation for the $2.068$\,MeV $E1+M2$ doublet.} To resolve the $\tau_f(5_1^-) = 16.8$\,ps Bateman feeding shoulder (where $\tau_f \approx \tau_i^{\mathrm{KSHELL}} = 18.05$\,ps produces $(1 + d/(v\tau_i))e^{-d/(v\tau_i)}$ behavior in singles) while staying sensitive across the entire $7.7\text{--}110$\,ps lifetime window (Table~\ref{tab:e3_plunger}), Fig.~\ref{fig:loi_rdds_bateman}(c) selects five sensitivity-optimal target--stopper distances at $d \in \{50, 150, 300, 600, 1200\}\,\mu\mathrm{m}$, supplemented by one very short distance ($\sim 20\text{--}50\,\mu\mathrm{m}$ / DSAM sensitivity) for the $1.4\text{--}6.1$\,ps $2_1^+, 2_2^+, 4_1^+$ levels (Table~\ref{tab:e2_kshell}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_loi_rdds_bateman.pdf}
+\caption{Three-panel $^{64}\mathrm{Ge}$ RDDS design at $\beta = 4.07\%$ ($v = 12.2016\,\mu\mathrm{m/ps}$): (a) Gate-from-above ($747$\,keV) direct unshifted fraction $R_{\mathrm{dir}}(d) = e^{-d/(v\tau_i)}$ across VMI+Coriolis ($7.72$\,ps), \texttt{KSHELL} ($18.05$\,ps), Gogny D1S ($74.28$\,ps), and $E1$-hindered ($110.0$\,ps), showing $\pm 1\sigma$ statistical bands for $75$\,cts/day vs.\ $\alpha$-singles ($4500$\,cts/day); (b) $5_1^-$-fed Bateman cascade $R_{\mathrm{fed}}(d)$ ($\tau_f = 16.8$\,ps), highlighting the feeding shoulder where $\tau_f \approx \tau_i^{\mathrm{KSHELL}}$; (c) Sensitivity $|\partial R_{\mathrm{dir}}/\partial\ln\tau|$ peaking at $d = v\tau_i$ with optimal distances $d \in \{50, 150, 300, 600, 1200\}\,\mu\mathrm{m}$.}
+\label{fig:loi_rdds_bateman}
+\end{figure}
+
+% =========================================================================
+\section{Rate Estimation, Channel Selectivity, and Beam-Time Request}
+% =========================================================================
+
+The $3_1^-$ level ($2970$\,keV) is populated at roughly $5\%$ of the total $^{64}\mathrm{Ge}$ yield ($9.0$\,pps), and de-excites via the $2068$\,keV ($E1+M2$, $I_\gamma = 100\%$) and $2970$\,keV ($E3$, $I_\gamma = 5\%$) branches \cite{Farnea2003,Ennis1991}. Adopting the $20\%$ single-$\alpha$ detection efficiency of half-EUCLIDES gives an $\alpha$-gated $3_1^-$ population rate of $1.80$\,pps ($1.7$\,pps conservatively allowing dead-time/threshold losses). With an AGATA photopeak efficiency of $\sim 3.0\%$ at $2$\,MeV, the particle-gated photopeak rate for the $2068$\,keV transition is $0.051\text{--}0.054$\,pps, corresponding to \textbf{4400--4670 counts per day per plunger distance}.
+
+Two experimental safeguards should be noted for the analysis strategy:
+\begin{itemize}
+    \item \emph{Channel Selectivity ($1\alpha$ vs.\ $2\alpha$):} In the $2\alpha$ evaporation channel, a single-particle efficiency $\epsilon_\alpha = 20\%$ yields an inclusive $\ge 1\alpha$ detection efficiency of $1 - (1-\epsilon_\alpha)^2 = 36\%$ (making the $20\%$ estimate conservative), whereas $2\alpha$ coincidences ($\epsilon_{2\alpha} = 4\%$) still provide $\sim 880$\,counts/day/distance in $2068$\,keV singles as a clean channel-pure cross-check. Using EUCLIDES proton identification and SAURON backward charged-particle vetoes suppresses the competing $1\alpha 2p$ ($^{66}\mathrm{Ge}$) and $1\alpha pn$ ($^{66}\mathrm{As}$) backgrounds in the inclusive $1\alpha$-gated spectrum while preserving the full $4400\text{--}4670$\,counts/day/distance rate.
+    \item \emph{Gate-from-Above Feasibility \& Feeding Convention:} The $3_1^-$ state is fed from the $5_1^-$ level ($\tau = 16.8$\,ps; feeding convention---half-life $T_{1/2}$ vs.\ mean lifetime $\tau$ relative to Ref.~\cite{Farnea2003}---should be fixed explicitly in the final RDDS fit) by the $747$\,keV transition ($I_\gamma = 2.2\%$ of the total yield). Gating exclusively on the fast (shifted) $747$\,keV component ($\sim 60\%$) yields $\sim 75$\,counts/day total ($\sim 35\text{--}40$\,counts per shifted/unshifted peak per day) in the $2068$\,keV line---valuable as a feeding-free cross-check summed over neighboring distances, whereas the primary 5-distance decay curve relies on $\alpha$-gated singles (with known $5_1^-$ feeding fixed at $\tau = 16.8$\,ps).
+\end{itemize}
+
+\noindent\textbf{Summary of Requested Beam Time and Setup:}
+\begin{itemize}
+    \item \textbf{Beam:} $^{32}\mathrm{S}$ at $136$\,MeV, $3$\,pnA continuous current.
+    \item \textbf{Target \& Plunger:} $1.0\text{ mg/cm}^2$ $^{40}\mathrm{Ca}$ on $2.0\text{ mg/cm}^2$ Au backing ($0.1\text{--}0.2\text{ mg/cm}^2$ Au front protection), with a $5.0\text{ mg/cm}^2$ Cu stopper.
+    \item \textbf{Detectors:} AGATA + EUCLIDES (half-array) + SAURON + LNL Plunger.
+    \item \textbf{Beam Time:} \textbf{7 days total} --- $5$ sensitivity-optimal plunger distances ($1$\,day each at $50$, $150$, $300$, $600$, and $1200\,\mu\mathrm{m}$), $1$\,day at short distance ($\sim 20\text{--}50\,\mu\mathrm{m}$ / DSAM for $2_1^+, 2_2^+, 4_1^+$), and $1$\,day for setup and calibration.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{Cao2020} Y.~Cao, S.E.~Agbemava, A.V.~Afanasjev, W.~Nazarewicz, E.~Olsen, Phys.\ Rev.\ C \textbf{102}, 024311 (2020).
+\bibitem{Butler1996} P.A.~Butler, W.~Nazarewicz, Rev.\ Mod.\ Phys.\ \textbf{68}, 349 (1996).
+\bibitem{Butler2016} P.A.~Butler, J.\ Phys.\ G: Nucl.\ Part.\ Phys.\ \textbf{43}, 073002 (2016).
+\bibitem{Kibedi2002} T.~Kib\'edi, R.H.~Spear, At.\ Data Nucl.\ Data Tables \textbf{80}, 35 (2002).
+\bibitem{Iskra2019} \L.W.~Iskra, R.~Broda, R.V.F.~Janssens, M.P.~Carpenter, B.~Fornal, T.~Lauritsen \emph{et al.}, Phys.\ Lett.\ B \textbf{788}, 396 (2019).
+\bibitem{Kaneko2002} K.~Kaneko, M.~Hasegawa, T.~Mizusaki, Phys.\ Rev.\ C \textbf{66}, 051306(R) (2002).
+\bibitem{DeAngelis1998} G.~de~Angelis, C.~Fahlander, A.~Gadea, E.~Farnea, D.~Bazzacco, N.~Belcari \emph{et al.}, Phys.\ Lett.\ B \textbf{437}, 236 (1998).
+\bibitem{Skalski1990} J.~Skalski, Phys.\ Lett.\ B \textbf{238}, 6 (1990).
+\bibitem{DeAngelis2002} G.~de~Angelis, A.~Gadea, E.~Farnea, R.~Isocrate, P.~Petkov, N.~Marginean \emph{et al.}, Phys.\ Lett.\ B \textbf{535}, 93 (2002).
+\bibitem{RodriguezPers} T.R.~Rodr\'iguez, private communication (Gogny D1S SCCM calculations for $^{64}\mathrm{Ge}$ and $^{114}\mathrm{Xe}$).
+\bibitem{Petrovici1983} A.~Petrovici, A.~Faessler, Nucl.\ Phys.\ A \textbf{395}, 44 (1983); A.~Petrovici, K.W.~Schmid, A.~Faessler, Nucl.\ Phys.\ A \textbf{665}, 333 (2000).
+\bibitem{Robledo2011} L.M.~Robledo, G.F.~Bertsch, Phys.\ Rev.\ C \textbf{84}, 054302 (2011).
+\bibitem{Starosta2007} K.~Starosta, A.~Dewald, A.~Dunomes, P.~Adrich, A.M.~Amthor, T.~Baumann \emph{et al.}, Phys.\ Rev.\ Lett.\ \textbf{99}, 042503 (2007).
+\bibitem{Yamagami2001} M.~Yamagami, K.~Matsuyanagi, M.~Matsuo, Nucl.\ Phys.\ A \textbf{693}, 579 (2001).
+\bibitem{Srivastava2017} P.C.~Srivastava, S.~\AA{}berg, I.~Ragnarsson, Phys.\ Rev.\ C \textbf{95}, 011303(R) (2017).
+\bibitem{Grzywacz2001} R.~Grzywacz, C.H.~Yu, Z.~Janas, S.D.~Paul, J.C.~Batchelder, C.R.~Bingham \emph{et al.}, Nucl.\ Phys.\ A \textbf{682}, 41c (2001).
+\bibitem{Akkoyun2012} S.~Akkoyun, A.~Algora, B.~Alikhani, F.~Ameil, G.~de~Angelis, L.~Arnold \emph{et al.}, Nucl.\ Instrum.\ Methods Phys.\ Res.\ A \textbf{668}, 26 (2012).
+\bibitem{Testov2019} D.~Testov, D.~Mengoni, A.~Goasduff, A.~Gadea, R.~Isocrate, P.R.~John \emph{et al.}, Eur.\ Phys.\ J.\ A \textbf{55}, 47 (2019).
+\bibitem{Farnea2003} E.~Farnea, G.~de~Angelis, A.~Gadea, P.G.~Bizzeti, A.~Dewald, J.~Eberth \emph{et al.}, Phys.\ Lett.\ B \textbf{551}, 56 (2003).
+\bibitem{Ennis1991} P.J.~Ennis, C.J.~Lister, W.~Gelletly, H.G.~Price, B.J.~Varley, P.A.~Butler, T.~Hoare, S.~\'Cwiok, W.~Nazarewicz, Nucl.\ Phys.\ A \textbf{535}, 392 (1991).
+\bibitem{Honma2009} M.~Honma, T.~Otsuka, T.~Mizusaki, M.~Hjorth-Jensen, Phys.\ Rev.\ C \textbf{80}, 064323 (2009).
+\bibitem{Shimizu2019} N.~Shimizu, T.~Mizusaki, Y.~Utsuno, Y.~Tsunoda, Comput.\ Phys.\ Commun.\ \textbf{244}, 372 (2019).
+\bibitem{Stroberg2019} S.R.~Stroberg, H.~Hergert, S.K.~Bogner, J.D.~Holt, Annu.\ Rev.\ Nucl.\ Part.\ Sci.\ \textbf{69}, 307 (2019).
+\bibitem{Cederwall2011} B.~Cederwall, F.~Moradi, T.~B\"ack, A.~Johnson, J.~Blomqvist, E.~Cl\'ement \emph{et al.}, Nature \textbf{469}, 68 (2011).
+\bibitem{Frauendorf2014} S.~Frauendorf, A.O.~Macchiavelli, Prog.\ Part.\ Nucl.\ Phys.\ \textbf{78}, 24 (2014).
+\end{thebibliography}
+
+\end{document}

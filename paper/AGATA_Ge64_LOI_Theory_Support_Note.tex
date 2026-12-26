@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\title{\textbf{Supporting Calculations and Technical Review Note for the AGATA@LNL $^{64}\mathrm{Ge}$ ($3^-_1$) Lifetime LOI}}
+\author{InfoGeometry Nuclear Structure Pipeline (\texttt{ge64-model})}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Reference Proposal:} \emph{Coherent contributions of protons and neutrons to octupole collectivity: lifetime measurement of the $3^-$ octupole state in $^{64}\mathrm{Ge}$} (F.\,F.\ Zeng, G.\ de Angelis, A.\ Goasduff, T.\,R.\ Rodr\'iguez, D.\ Tonev \emph{et al.}, June 20, 2026). This note summarizes supporting calculations across \texttt{KSHELL} (\texttt{JUN45}), 4-QN fermionic DMRG, Grassmannian HFB + continuous-phase $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ PNP, and Full-HO ($r^2 Y_{2\mu}$) triaxiality analysis (in uniform 0-indexed orbital notation $0f_{7/2}, 1p_{3/2}, 0f_{5/2}, 1p_{1/2}, 0g_{9/2}$), together with technical fixes for the LOI draft.
+
+% =========================================================================
+\section{Comparison With the LOI Theory Baseline ($^{64}\mathrm{Ge}$)}
+% =========================================================================
+Table~\ref{tab:ge64_loi} compares the LOI's axial Gogny D1S SCCM baseline and RDDS estimates directly against our multi-method pipeline results.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative alignment between the AGATA LOI estimates and our $^{64}\mathrm{Ge}$ pipeline calculations.}
+\label{tab:ge64_loi}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Observable / Feature & AGATA LOI (Gogny D1S SCCM / Exp.) & Pipeline Output (\texttt{/home/goutev/ge64-model/}) \\
+\midrule
+Static HFB $\beta_3$ & $\beta_3=0$ minimum in HFB PES & $\|P_{fp}\rho P_{0g_{9/2}}\|_F = 0.0000$ ($^{56}\mathrm{Ni}$ \texttt{SO(88)} \& $^{40}\mathrm{Ca}$ \texttt{SO(120)}) \\
+$E_x(3^-_1)$ & $4.3$\,MeV (axial SCCM); $2.970$\,MeV (Exp.) & $2.608$\,MeV (\texttt{KSHELL} \texttt{JUN45}); $4.370$\,MeV (4-QN DMRG $\chi=384$) \\
+$B(E3; 3^-_1\to 0^+_1)$ & $551\,e^2\mathrm{fm}^6$ ($2.2$\,W.u.); $\times 4$ upper limit $\mathbf{9}$\,\textbf{W.u.} & $\mathbf{2267.6\,e^2\mathrm{fm}^6}$ ($\mathbf{9.32}$\,\textbf{W.u.}, $(1.7,0.7)$; $6.46$\,W.u.\ $(1.5,0.5)$); $21.8$\,W.u.\ VMI \\
+Triaxiality $(Q,\gamma)$ & Expected $\gamma\approx -27^\circ$; omitted in axial SCCM & Full-HO $r^2 Y_{2\mu}$: $Q_{\mathrm{full}}=24.7457$, $\gamma_{\mathrm{full}}=19.72^\circ$ ($Q_{\mathrm{intra}}=10.4434$, $32.85^\circ$) \\
+$0f_{7/2}$ core breaking & Omitted in $^{56}\mathrm{Ni}$-core valence references & $^{40}\mathrm{Ca}$ \texttt{SO(120)}: $1.5375$ $0f_{7/2}$ holes, $\|P_{0f_{7/2}}\rho P_{fp}\|_F=1.0992$, $5.67\times Q_{\mathrm{tot}}$ \\
+$p\text{--}n$ octupole link & Highlighted as open mechanism in $N=Z$ nuclei & 4-QN DMRG $I_{ij}$: Kramers pairs break into $p0g_{9/2}\text{--}n0g_{9/2}$ ($0.04726$) in $3^-_1$ \\
+$E1$ hindrance / $\tau(3^-_1)$ & Expected $20\text{--}110$\,ps window via $M2$+mixed $E1$ & Isospin \texttt{KSHELL}: $B(E1)\equiv 0.000$ ($7.70$\,ns pure $E3$); $\tau(2^+_1)=4.21$\,ps vs.\ $3.8(6)$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Axial Gogny D1S SCCM restricts both to axial $(\beta_2,\beta_3)$ shapes (dropping the $\gamma_{\mathrm{full}}\approx 20^\circ$ triaxial softness) and to standard $pp+nn$ pairing (omitting explicit $T=0$ $pn$ correlations). Our \texttt{KSHELL} value $B(E3)=9.32$\,W.u.\ lies within $3.7\%$ of the LOI's $9$\,W.u.\ rescaled upper limit, confirming that the $20\text{--}110$\,ps plunger window is governed by the interplay of $M2$ ($1665/2068$\,keV) and Coulomb-induced $T=1$ $E1$ mixing.
+
+% =========================================================================
+\section{New Supporting Calculations for Odd--Odd $^{66}\mathrm{As}$ and $^{64}\mathrm{Ga}$}
+% =========================================================================
+To directly test the LOI's secondary hypothesis---that an aligned $T=0$, $I=9$ $\pi(0g_{9/2})\otimes\nu(0g_{9/2})$ pair flips the triaxial rotation axis of $^{64}\mathrm{Ge}$ from the long/intermediate axis to the short axis in $^{66}\mathrm{As}$ ($5p+5n$ outside $^{56}\mathrm{Ni}$)---we ran \texttt{as66\_loisupport\_benchmark.jl} comparing species-factorized $\mathrm{O}^-(44)/\mathrm{U}(22)\times\mathrm{O}^-(44)/\mathrm{U}(22)$ blocking against $pn$-coupled $\mathrm{SO}(88)/\mathrm{U}(44)$ (Table~\ref{tab:as66_loisupport}).
+
+\begin{table}[htbp]
+\centering
+\caption{Supporting $^{66}\mathrm{As}$ ($Z=N=33$, $^{56}\mathrm{Ni}$ core) Grassmannian HFB, $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ PNP, Full-HO ($r^2 Y_{2\mu}$) quadrupole invariants, and principal-axis angular-momentum components $\mathrm{PA}(|J_s|,|J_i|,|J_l|)$ (\texttt{as66\_loisupport\_benchmark.jl}).}
+\label{tab:as66_loisupport}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Case / Manifold & $E_{\mathrm{HFB}}$ & $E_{\mathrm{PNP}}$ & $P(5,5)$ & $P(Z'=N')$ & $\|\Delta\|_{pp/nn/pn}$ & $\langle J_x\rangle$ & $\langle n(0g_{9/2})\rangle$ & $Q_{\mathrm{full}}$ / $\gamma_{\mathrm{full}}$ & $\mathrm{PA}(|J_s|,|J_i|,|J_l|)$ \\
+\midrule
+$\mathrm{O}^-\times\mathrm{O}^-$ $p(1p_{3/2})\otimes n(1p_{3/2})$, $\omega=0.0$ & $-32.9823$ & $-32.9823$ & $1.0000$ & $1.0000$ & $0.00/0.00/0.00$ & $0.000$ & $1.2113$ & $28.309$ / $5.49^\circ$ & $(0.00, 0.00, 2.74)$ \\
+$\mathrm{O}^-\times\mathrm{O}^-$ $p(0g_{9/2})\otimes n(0g_{9/2})$, $\omega=0.0$ & $-35.3826$ & $-35.3826$ & $1.0000$ & $1.0000$ & $0.00/0.00/0.00$ & $0.000$ & $2.0000$ & $32.275$ / $27.42^\circ$ & $\mathbf{(7.90, 0.00, 0.00)}$ \\
+$\mathrm{O}^-\times\mathrm{O}^-$ $p(0g_{9/2})\otimes n(0g_{9/2})$, $\omega=0.4$ & $-34.9040$ & $-34.9040$ & $1.0000$ & $1.0000$ & $0.00/0.00/0.00$ & $10.238$ & $2.0000$ & $32.119$ / $28.05^\circ$ & $\mathbf{(10.24, 0.00, 0.00)}$ \\
+Coupled \texttt{SO(88)} $g_{9/2}^2$ seed, $\omega=0.0$ & $\mathbf{-35.9428}$ & $-35.2303$ & $0.4970$ & $\mathbf{1.0000}$ & $\mathbf{0.00/0.00/1.62}$ & $0.000$ & $2.1940$ & $32.706$ / $27.52^\circ$ & $(0.00, 0.00, 0.00)$ \\
+Coupled \texttt{SO(88)} $g_{9/2}^2$ seed, $\omega=0.4$ & $-34.9040$ & $-34.9040$ & $1.0000$ & $1.0000$ & $0.00/0.00/0.00$ & $10.238$ & $2.0000$ & $32.119$ / $28.05^\circ$ & $\mathbf{(10.24, 0.00, 0.00)}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Two clear structural results emerge:
+\begin{enumerate}
+  \item \emph{Confirmed $0g_{9/2}$ rotation-axis flip in $^{66}\mathrm{As}$:} Placing the unpaired $(p,n)$ pair in $1p_{3/2}$ aligns $\langle\mathbf{J}\rangle$ along the \textbf{long axis} $(0.00, 0.00, 2.74)$ at $\gamma_{\mathrm{full}}=5.49^\circ$, whereas blocking $p(0g_{9/2})\otimes n(0g_{9/2})$ lowers the energy by $2.400$\,MeV, stabilizes strong triaxiality ($Q_{\mathrm{full}}=32.275$, $\gamma_{\mathrm{full}}=27.42^\circ$, matching the LOI's $\gamma\approx 27^\circ$), and flips $\langle\mathbf{J}\rangle$ cleanly onto the \textbf{short axis} $(7.90, 0.00, 0.00)$ (and $(10.24, 0.00, 0.00)$ at $\hbar\omega=0.40$\,MeV).
+  \item \emph{Pure $T=0$ $pn$-pair condensate vs.\ odd--odd topological blocking:} In coupled \texttt{SO(88)/U(44)} at $\omega=0$, $^{66}\mathrm{As}$ condenses into a pure $pn$-pair superfluid ($\|\Delta_{pn}\|_F = 1.62$\,MeV, $\|\Delta_{pp}\|_F=\|\Delta_{nn}\|_F=0$, $P(Z'=N')=1.0000$), gaining $0.560$\,MeV in $E_{\mathrm{HFB}}$ before Coriolis anti-pairing breaks the pair at $\hbar\omega=0.40$\,MeV. By contrast, in neighboring odd--odd $^{64}\mathrm{Ga}$ ($3p+5n$, \texttt{ga64\_odd\_odd\_benchmark.jl}), unconstrained \texttt{SO(88)/U(44)} collapses out of the odd--odd sector ($P(3,5)=0$, weight $0.7870$ across even--even $(2,6),(4,4),(2,4),(4,6)$), while $\mathrm{O}^-(44)/\mathrm{U}(22)\times\mathrm{O}^-(44)/\mathrm{U}(22)$ preserves $P(3,5)=0.6601$ ($E_{\mathrm{PNP}}=-23.81506$\,MeV).
+\end{enumerate}
+
+% =========================================================================
+\section{PAC-Review \& Technical Fixes for the LOI Draft}
+% =========================================================================
+\begin{enumerate}
+  \item \textbf{Cu degrader thickness contradiction (p.~6):} Section~3 text specifies a ``Cu degrader of $5\,\mathrm{mg/cm}^2$ to stop the compound nuclei,'' whereas the summary bullet 8 lines later specifies ``$1.2\,\mathrm{mg/cm}^2$ Cu as degrader.'' Clarify the exact thickness and note that the degrader \emph{slows} (rather than stops) the $4.07\%\,c$ recoils.
+  \item \textbf{Transition-energy digit transposition (pp.~4--5):} Replace \texttt{2.086~MeV} (3 occurrences) with \texttt{2.068~MeV} ($2970 - 902 = 2068$\,keV, consistent with Fig.~2 and p.~6).
+  \item \textbf{Units \& $5^-$ lifetime convention (pp.~4--5):} Fix \texttt{1.665~keV} $\to$ \texttt{1.665~MeV} ($5^- \to 4^+$), $640\pm 70$\,b $\to$ $640\pm 70\,\mu\mathrm{b}$, dropped degree signs ($\gamma = -270, -30 \to -27^\circ, -30^\circ$), and verify whether $16.8$\,ps for the $5^-$ state is $T_{1/2}$ or $\tau$ relative to Ref.~[19].
+  \item \textbf{Rate-math \& $1\alpha$/$2\alpha$ selectivity (p.~6):} $180\times 0.05\times 0.20 = 1.80$\,pps (printed $1.7$\,pps) uses single-$\alpha$ efficiency; $1\alpha$ gating alone admits $1\alpha 2p$ ($^{66}\mathrm{Ge}$) and $1\alpha pn$ ($^{66}\mathrm{As}$), while requiring $2\alpha$ reduces the $75$\,counts/day $747$\,keV-gated yield ($\sim 35$\,counts/peak/distance). State the channel-purification strategy explicitly.
+  \item \textbf{Citations \& copy-edits:} Attribute $\chi_3^0=0.275$\,MeV on p.~4 to Ref.~[6] rather than Ref.~[12]; fix \texttt{backwardsand}, dangling ``with the gate from above which.'', missing comma (C.\ Lakenbrink, A.\ Didik), \texttt{A.\ Petrovict} [11], and \texttt{el.\ al.} [13].
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,707 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\title{\textbf{Formally Verified Ozaki-II CRT Tensor-Core Emulation and Spectral Peirce Metriplectic Dynamics for Nuclear Many-Body Structure}}
+\author{InfoGeometry Nuclear Structure Collaboration}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Unified-memory AI superchips such as the NVIDIA GB10 Blackwell architecture (\texttt{sm\_121}, 128\,GB coherent unified memory) provide high integer/low-precision Tensor-Core throughput alongside heavily throttled native IEEE-754 double precision (\texttt{FP64} at a $1{:}64$ hardware ratio, sustaining $\sim 0.40$\,TFLOPS \texttt{cuBLAS} \texttt{DGEMM}). Meanwhile, open-system quantum many-body simulations require strict preservation of algebraic invariants, controlled non-associative error bounds, and thermodynamically consistent dissipation laws. We present an integrated computational and formal-verification framework linking machine-checked proofs in \textbf{Lean~4} (Mathlib~\texttt{v4.36.0}) with a 15/16-modulus \textbf{Ozaki Scheme~II Chinese Remainder Theorem (CRT)} \texttt{INT8}$\to$\texttt{INT32} Tensor-Core linear algebra engine and a \textbf{Spectral Peirce Metriplectic} integrator on orthogonal Grassmannian manifolds $\mathrm{SO}(2N)/\mathrm{U}(N)$.
+
+On GB10, our stream-aware C-ABI CRT engine (\texttt{libozaki2\_crt.so}) bypasses the throttled \texttt{FP64} pipeline to reach \textbf{4.31\,TFLOPS} (\textbf{10.67$\times$} speedup over native \texttt{FP64}) at $N=4096$ with relative Frobenius error $2.147\times 10^{-15}$, while a hybrid dispatch threshold ($\min(M,N,K)\ge 256$) routes tall-skinny Block Lanczos vectors back to native \texttt{FP64} to resolve parity doublets to $1.85\times 10^{-8}$\,keV. Algebraically, Lean~4 formalizations establish finite-width accumulation bounds, Gershgorin and Krylov--Ritz spectral enclosures, cranked Routhian Hellmann--Feynman stationarity, discrete $\mathbb{Z}_M$ Fourier Peirce idempotents, and an obstruction theorem proving that pure-state idempotency ($\mathcal{R}^2 = \mathcal{R}$) annihilates Bures--Jordan metric dissipation ($\mathcal{R}(1-\mathcal{R})=0$). Escaping this obstruction via a mixed-state spectral Peirce ensemble and continuous-phase $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ Onishi particle-number projection, we benchmark the $N=Z$ nucleus $^{64}\mathrm{Ge}$ across Grassmannian Hartree--Fock--Bogoliubov (HFB), 4-quantum-number fermionic DMRG ($\chi=384$), and exact \texttt{KSHELL} spectroscopy.
+\end{abstract}
+
+\section*{Program Summary}
+\noindent\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{12.2cm}@{}}
+\textbf{Program Title:} & \texttt{InfoGeometry--Ge64} (Ozaki-II CRT Tensor-Core Engine \& Spectral Peirce HFB/DMRG Suite) \\
+\textbf{CPC Repository:} & \texttt{info-geometry-lean} (branch \texttt{mathlib-v4.36.0}, commit \texttt{6aad3bf0a3} on \texttt{33f1498e1e}) + \texttt{ge64-model} \\
+\textbf{Licensing:} & Apache License 2.0 \\
+\textbf{Languages:} & CUDA C / C++ (\texttt{sm\_121}), Julia~1.x, Lean~4.36.0 (Mathlib~\texttt{v4.36.0}), Python~3.10 \\
+\textbf{Computer / OS:} & NVIDIA DGX Spark (GB10 Blackwell, 128\,GB unified memory, Ubuntu Linux) \\
+\textbf{External Libraries:} & \texttt{cuBLAS}, \texttt{ITensors.jl}, \texttt{ITensorMPS.jl}, \texttt{WignerSymbols.jl}, \texttt{NuclearToolkit.jl}, \texttt{JuMP/Clarabel}, \texttt{Mathlib v4.36.0} \\
+\textbf{Nature of Problem:} & Emulating IEEE-754 \texttt{FP64} dense linear algebra on low-\texttt{FP64} AI Tensor-Core hardware while formally verifying noncommutative Grassmannian HFB, Peirce, and Kato--Bruhat horizon (Thouless-chart boundary $\langle\Phi_0|\Phi\rangle=0$, $\det U_r \to 0$) invariants for $N=Z$ and chiral nuclei ($A = 64\text{--}80$) plus $^{16}\mathrm{O}$-core controls ($^{20}\mathrm{Ne}$, $^{24}\mathrm{Mg}$) using \emph{ab initio} chiral-EFT VS-IMSRG and shell-model \texttt{.snt} Hamiltonians. \\
+\textbf{Solution Method:} & Stream-aware 15/16-modulus Ozaki-II CRT \texttt{INT8}$\to$\texttt{INT32} \texttt{GEMM} dispatch; geodesic $\mathrm{O}(2N)/\mathrm{U}(N)$ ($\mathrm{SO}(2N)/\mathrm{U}(N)$ for even-$A$/combined states and factorized $\mathrm{O}^-(2N_\tau)/\mathrm{U}(N_\tau)$ for odd-quasiparticle species) HFB solvers with $\mathbb{Z}_M\times\mathbb{Z}_M$ Onishi PNP; Fiedler-ordered 4-QN DMRG; and Lean~4.36.0 ring/matrix formalization. \\
+\textbf{Running Time:} & Single $4096\times 4096$ CRT \texttt{DGEMM}: $31.9$\,ms ($4.31$\,TFLOPS); full multi-nucleus HFB + PNP + Kato/Chiral verification suite (\texttt{unified\_nuclear\_framework.jl}): $\sim 7.2$\,min; single-sweep $\chi=384$ 4-QN Fiedler DMRG: $83.3$\,s.
+\end{tabular}
+\normalsize
+
+% =========================================================================
+\section{Introduction}
+% =========================================================================
+
+Self-consistent Hartree--Fock--Bogoliubov (HFB) theory and its cranked extension (CHFB) are foundational tools for nuclear structure across the chart of nuclides, while unified-memory AI superchips such as the NVIDIA GB10 Blackwell architecture (\texttt{sm\_121}) prioritize dense \texttt{INT8}/\texttt{FP8}/\texttt{FP4} Tensor Cores over native IEEE binary64 (\texttt{FP64}, throttled to $\sim 0.40$\,TFLOPS sustained \texttt{DGEMM}). Without arithmetic emulation, compute-bound many-body algorithms (\texttt{imsrg++}, \texttt{HFBTHO}, \texttt{HFODD}, \texttt{ITensors.jl}) remain starved of double-precision throughput on such hardware. Simultaneously, standard iterative HFB solvers---built on diagonalization, linear/Broyden density mixing, and fixed-chart Thouless descent---suffer from four persistent geometric and numerical pathologies:
+\begin{enumerate}
+    \item \emph{Loss of generalized idempotency:} Linear combinations $\mathcal{R}_{\mathrm{mix}} = (1-\alpha)\mathcal{R}_{\mathrm{old}} + \alpha\mathcal{R}_{\mathrm{new}}$ leave the Bogoliubov projector manifold ($\mathcal{R}^2 = \mathcal{R}$) at every step, requiring repeated re-diagonalization or purification.
+    \item \emph{Coordinate singularities at band crossings:} Affine Thouless coordinates ($Z = V_r U_r^{-1}$) are tied to a fixed reference vacuum; near sharp quasiparticle alignments or parity-changing crossings, overlaps vanish ($\langle\Phi_0|\Phi\rangle = 0$, $\det U_r \to 0$, defining the Thouless-chart boundary or \emph{Bruhat horizon} where $\lambda_{\min}(\Upsilon)=0$), producing coordinate poles and stalled convergence.
+    \item \emph{Number-parity leakage in odd-mass and odd--odd nuclei:} Because the orthogonal group $\mathrm{O}(2N)$ splits into disconnected components $\mathrm{SO}(2N)$ (even number parity) and $\mathrm{O}^-(2N)$ (odd number parity), unconstrained solvers can tunnel across parity sectors or rely on fragile blocking heuristics.
+    \item \emph{Fragmented treatment of conservative cranking, open-system relaxation, and core--valence decoupling:} Extending conservative cranked Routhian evolution to dissipative relaxation and unitary VS-IMSRG core--valence decoupling normally requires disparate integrators, and naive pure-state dissipation vanishes identically when $\mathcal{R}^2 = \mathcal{R}$.
+\end{enumerate}
+
+In this work, we address both the hardware throughput bottleneck and these four structural pathologies inside one reproducible pipeline (\texttt{info-geometry-lean} + \texttt{ge64-model}) built on \emph{ab initio} chiral-EFT VS-IMSRG and shell-model \texttt{.snt} Hamiltonians (rather than nuclear DFT). Its kinematic CAR/Peirce geometry---explicitly distinct from dynamical nuclear Hamiltonian symmetries---is organized by a 5-graded Kantor--Tanaka Peirce decomposition of the Bogoliubov $\mathrm{O}(2N)/\mathrm{U}(N)$ manifold and its doubled-real Krein / $\mathrm{Cl}(5,5)$--$\mathrm{Pin}(5,5)$ split-Clifford real form:
+\begin{enumerate}
+    \item \emph{Chart-Free Cayley Geodesic Preservation \& Topological Parity Locking:} Evolving the generalized density via unitary Cayley/geodesic retractions $\mathcal{R}_{k+1} = U_k \mathcal{R}_k U_k^\dagger$ with $\det U_k = +1$ preserves $\mathcal{R}^2 = \mathcal{R}$ to $10^{-13}\text{--}10^{-12}$, traverses sharp crossings smoothly ($^{64}\mathrm{Ge}$ $0g_{9/2}^{0\to 1\to 2\to 4}$ staircase and $^{72}\mathrm{Kr}$ $\hbar\omega = 0.60$\,MeV), and topologically locks odd--odd $^{64}\mathrm{Ga}$ on the factorized coset $\mathrm{O}^-(44)/\mathrm{U}(22)\times\mathrm{O}^-(44)/\mathrm{U}(22)$ ($P(3,5) = 0.6601$) where unconstrained $\mathrm{SO}(88)$ collapses to $P(3,5) = 0.0000$.
+    \item \emph{Machine-Checked Arithmetic, Spectral, and Noncommutative Guarantees:} Formal Lean~4 proofs covering \texttt{INT8}$\to$\texttt{INT32} accumulation bounds, Gershgorin and Krylov--Ritz enclosures, cranked Routhian stationarity, Cayley unitarity and $\det=+1$ parity lock, 5-graded core--valence Wegner dissipation, discrete $\mathbb{Z}_M$ Fourier Peirce projectors, $N=Z$ isovector $E1$ selection rules, and the pure-state GENERIC obstruction.
+    \item \emph{Thresholded Ozaki-II CRT 53-Bit \texttt{FP64} Emulation on GB10 (\texttt{sm\_121}):} Stream-aware C-ABI (\texttt{libozaki2\_crt.so}) and \texttt{LD\_PRELOAD} (\texttt{libozaki2\_preload.so}) \texttt{cuBLAS} engines recover full 53-bit IEEE~\texttt{FP64} fidelity ($\sim 10^{-16}\text{--}10^{-15}$) at up to $10.67\times$ throughput ($4.31$\,TFLOPS at $N=4096$).
+    \item \emph{Spectral Peirce Metriplectic Dynamics \& Nuclear Validation ($A = 20\text{--}80$):} Direct numerical confirmation of the pure-state commutator obstruction ($\|[\mathcal{R},[\mathcal{R},\nabla S]]\|_F = 1.532\times 10^{-14}$), monotone mixed-state entropy production ($\Delta S = +1.231$\,nat), continuous-phase $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ Onishi particle-number projection (PNP), cross-validation against Fiedler-ordered 4-QN fermionic DMRG ($\chi=384$), doubly-magic core tiling across $^{16}\mathrm{O}$, $^{56}\mathrm{Ni}$, and $^{40}\mathrm{Ca}$, and our \texttt{KSHELL} prediction $B(E3; 3^-_1 \to 0^+_1) = 2267.6\,e^2\mathrm{fm}^6$ ($9.32$\,W.u., $\tau = 18.05$\,ps) within $3.7\%$ of the $9$\,W.u.\ ($2187\,e^2\mathrm{fm}^6$) rescaled AGATA@LNL $^{64}\mathrm{Ge}$ plunger LOI target (vs.\ $2.26$\,W.u., $74.28$\,ps in axial Gogny D1S SCCM).
+\end{enumerate}
+
+The remainder of the paper is organized as follows. Section~2 summarizes the recorded Lean~4 audit of 9 selected core modules (249 public declarations at that source snapshot). Section~3 details the hybrid Ozaki-II CRT Tensor-Core engine and Spectral Peirce / Onishi PNP solvers. Section~4 presents cross-pillar $^{64}\mathrm{Ge}$ benchmarks, dual-core ($^{56}\mathrm{Ni}$ and $^{40}\mathrm{Ca}$) $N=Z$ shape-coexistence sweeps ($^{68}\mathrm{Se}$, $^{72}\mathrm{Kr}$), odd--odd $^{80}\mathrm{Br}$ 3D tilted-axis cranking with $176\times 176$ doubled-real Krein CRT verification, Kato Bruhat-horizon invariants, and experimental AGATA@LNL predictions, before Section~5 concludes.
+
+% =========================================================================
+\section{Formal Verification Architecture in Lean~4}
+% =========================================================================
+
+\noindent\emph{Scope of the formal claims.} The theorem counts and build/axiom
+results reported in this section refer to the source snapshot named in the
+corresponding audit record. They are selected-module historical evidence, not a
+fresh build or verification of the current worktree or every tracked file. Each
+Lean result is limited to the carrier and hypotheses of its stated theorem.
+
+The selected modules listed in the recorded audit report reside on branch \texttt{mathlib-v4.36.0} of \texttt{info-\allowbreak geometry-\allowbreak lean-\allowbreak v4.36.0} (HEAD commit \texttt{6aad3bf0a3}, building atop \texttt{7cd50c4d95}--\texttt{33f1498e1e}, \texttt{265402b1ee}, and \texttt{5947084811}), rely solely on selective Mathlib imports, contain zero \texttt{sorry}, \texttt{admit}, custom axioms, \texttt{native\_\allowbreak decide}, or \texttt{\_True}/\allowbreak proxy wrappers, and carry the exact header (\texttt{Authors: InfoGeometry Engine Contributors}) required by \texttt{proof\_\allowbreak proxy\_\allowbreak staged\_\allowbreak gate.py \allowbreak --strict}. Across our 9 audited core modules---wired into \texttt{lean/\allowbreak InfoGeometry/\allowbreak All.lean} with zero duplicate imports (\texttt{DUP\_\allowbreak COUNT = 0}) and built cleanly via \texttt{run\_\allowbreak locked\_\allowbreak lake\_\allowbreak build.py} (serialized via \texttt{--wait-\allowbreak for-\allowbreak build-\allowbreak lock})---all \textbf{249} public theorems and lemmas (\textbf{126} in the HFB/Peirce/3D-TAC track and \textbf{123} in the doubled-real Krein 5-graded super-Grassmannian track) pass \texttt{\#print axioms} auditing strictly within the standard axioms \{\texttt{propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound}\}. Table~\ref{tab:lean_status} records the 9 audited core modules with exact verified theorem counts alongside companion compiled \texttt{mathlib-v4.36.0} modules. These results provide finite-dimensional algebraic models whose projector, commutator, and trace identities are analogous to structures used in coadjoint-orbit and metriplectic mechanics. They do not, by themselves, identify the numerical HFB evolution with the Euler geodesic equation on \(\operatorname{SDiff}(M)\), establish a Navier--Stokes PDE, or construct a super-Grassmannian solution.
+
+\begin{table}[htbp]
+\centering
+\caption{Formalized Lean~4 modules (Mathlib~\texttt{v4.36.0}) backing the Tensor-Core arithmetic, HFB Grassmannian, 3D-TAC chirality, doubled-real Krein 5-grading, Kato--Bruhat horizon, and noncommutative metriplectic layers. The upper block lists the 9 audited core modules totaling 249 public theorems (commit \texttt{33f1498e1e}, \texttt{proof\_proxy\_staged\_gate.py --strict} and \texttt{\#print axioms} passed); the lower block lists companion \texttt{mathlib-v4.36.0} modules (\texttt{6aad3bf0a3}).}
+\label{tab:lean_status}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcll@{}}
+\toprule
+Module & Thms & Key Verified Theorems & Status \\
+\midrule
+\texttt{Ge64SpectralBounds} & 10 & \texttt{signed\_int8\_dot\_abs\_le\_int32\_max}, \texttt{perturbed\_krylov\_eigenvalue\_bound} & Built (\texttt{.olean}; gate \& axioms OK) \\
+\texttt{NoncommGrassmannMetriplecticObstruction} & 21 & \texttt{grassmannProj\_commutant\_eq\_zero}, \texttt{jordanMetric\_pure\_eq\_zero} & Built (\texttt{.olean}; gate \& axioms OK) \\
+\texttt{HfbOrthogonalGrassmannian} & 20 & \texttt{hfbProjector\_fromBlocks}, \texttt{hasDerivAt\_routhian\_stationary\_curve} & Built (\texttt{.olean}; gate \& axioms OK) \\
+\texttt{SuperMetriplecticGrassmannian} & 20 & \texttt{pure\_hfb\_commutator\_entropy\_obstruction}, \texttt{morrisonMetric\_psd} & Built (\texttt{.olean}; gate \& axioms OK) \\
+\texttt{PeirceSymmetrySelectionAndEnsemble} & 18 & \texttt{fourierPeirce\_idem/orthog/complete}, \texttt{isospin\_selection\_rule\_zero} & Built (\texttt{.olean}; gate \& axioms OK) \\
+\texttt{DiscreteFourierPeirceProjectors} & 9 & \texttt{fourierPeirceProj\_idempotent/orthogonal}, \texttt{spectral\_decomposition\_of\_finite\_order} & Built (\texttt{.olean}; gate \& axioms OK) \\
+\texttt{ChiralTiltedAxisGrassmannian} & 28 & \texttt{isComplexHfbProjector\_conj\_unitary}, \texttt{trace\_purelyImaginary\_...}, \texttt{chiralTripleProduct\_map\_reflection} & Built (\texttt{module}; gate \& axioms OK) \\
+\texttt{DoubledRealKreinFiveGradedNuclearSuperGrassmannian} & 90 & \texttt{realify\_comm\_J}, \texttt{splitQuaternion\_triad\_relations}, \texttt{adH5\_quintic\_identity}, \texttt{graphSection2x4\_plucker\_klein} & Built (\texttt{module}; gate \& axioms OK) \\
+\texttt{DoubledRealKreinFiveGradedNuclearBridge} & 33 & Bridges to \texttt{Realification}, \texttt{RealificationKrein}, \texttt{FiveGradedLieSuperalgebra}, \texttt{KleinQuadric}, \texttt{ParaKahler*} & Built (7 \texttt{HEAD}-clean owners; axioms OK) \\
+\midrule
+\texttt{QuadrupolePrincipalAxisInvariants} & -- & \texttt{quadrupole\_pa\_orthogonal\_invariant}, trace invariants & Companion compiled (\texttt{.olean}) \\
+\texttt{SuperMetriplecticD4ParityMasterBridge} & -- & $D_4$/parity super-metriplectic \& Grassmann master bridge & Companion compiled (\texttt{.olean}) \\
+\texttt{QuadrupoleTensorInvariants} & -- & \texttt{quadNormSq\_conj\_orthog}, \texttt{trace\_quad\_peirce\_split} & Companion compiled (\texttt{.olean}) \\
+\texttt{KatoBruhatHorizonExactness} & -- & \texttt{katoUpsilon\_eq\_one\_sub\_sq}, \texttt{frame\_compress\_katoUpsilon} & Companion compiled (\texttt{.olean}) \\
+\texttt{RecursivePeirceTowerMartingale} & -- & \texttt{PeircePartition.refine}, \texttt{pinch\_comp\_of\_refines\_*}, \texttt{grade5} & Companion compiled (\texttt{.olean}) \\
+\texttt{PeirceRefinementTowerAndFiveGrading} & -- & Kantor--Tanaka quintic identity, Feshbach, HS monotonicity & Companion compiled (\texttt{.olean}) \\
+\texttt{HalmosTwoProjectionBruhatHorizon} & -- & \texttt{trace\_diff\_sq\_halmos\_split}, \texttt{doubledReal\_chiralUpsilon\_*} & Companion compiled (\texttt{.olean}) \\
+\texttt{PeirceCoreDecouplingFlow} & -- & \texttt{decoupled\_iff\_comm\_projectors}, \texttt{wegner\_offDiag\_decay}, \texttt{trace\_core\_breaking\_sum\_rule} & Companion compiled (\texttt{.olean}) \\
+\texttt{CayleyGeodesicParityProtection} & -- & \texttt{cayley\_preserves\_idempotent}, \texttt{cayley\_preserves\_orthogonal\_component} & Companion compiled (\texttt{.olean}) \\
+\texttt{ActiveWedgeCliffordFactorization} & -- & \texttt{wedgeEven\_add\_odd}, \texttt{embedWedgeBath\_isSplitOrthogonal} & Companion compiled (\texttt{.olean}) \\
+\texttt{AmbitwistorZornAndParityBridge} & -- & \texttt{upsilonTwin\_eq\_one\_sub\_diff\_sq}, \texttt{minkowski\_null\_iff\_not\_isUnit} & Companion compiled (\texttt{.olean}) \\
+\texttt{ChiralSheetInseparability} & -- & \texttt{no\_nontrivial\_real\_chiral\_idempotent}, \texttt{dirac\_krein\_purely\_cross\_sheet} & Companion compiled (\texttt{.olean}) \\
+\texttt{DuallyFlatMidpointCurvatureAndUhlmannGauge} & -- & \texttt{duallyFlat\_midpoint\_curvature\_eq\_neg\_comm}, \texttt{uhlmann\_curvature\_gauge\_covariant} & Companion compiled (\texttt{.olean}) \\
+\texttt{UncenteredConeWeylGaugeKANBridge} & -- & \texttt{affineInvariantMetric\_weyl\_invariant}, \texttt{unipotentExp\_peirce\_mul\_neg} & Companion compiled (\texttt{.olean}) \\
+\texttt{Cl55OperatorFiveGradeClosure} / \texttt{Cl55SuperTKKKreinRepresentation} & -- & Kinematic $\mathrm{Cl}(5,5)/\mathrm{Pin}(5,5)$ $16_+\oplus 16_-$ \& 5-grade CAR/Peirce spine & Companion compiled (\texttt{.olean}) \\
+\texttt{EulerArnoldBrockettGrassmannBridge} & -- & \texttt{eulerArnold\_energy\_conserved}, \texttt{brockett\_energy\_nonincreasing} & Companion compiled (\texttt{.olean}; axioms OK) \\
+\texttt{DiracCliffordSquareRootFisherTakabayasi} & -- & \texttt{diracOp\_sq\_lichnerowicz}, \texttt{gordon\_current\_decomp}, \texttt{fisherRao\_eq\_four\_euclid} & Companion compiled (\texttt{.olean}; axioms OK) \\
+\texttt{RelativisticDiracWaleckaLightcone} & -- & \texttt{walecka\_lower\_elim\_upper\_eq}, \texttt{rhbPairing\_odd\_anticomm\_beta\_iff} & Companion compiled (\texttt{.olean}; axioms OK) \\
+\texttt{HillWheelerWhiteningResidualAudit} & -- & \texttt{projected\_residual\_eq\_whitened\_residual\_sub\_defect}, \texttt{norm\_projected\_residual\_le} & Companion compiled (\texttt{.olean}; axioms OK) \\
+\texttt{CoadjointPluckerMetriplectic} & -- & \texttt{isoenergetic\_energy\_conserved}, \texttt{isoenergetic\_entropy\_nonneg} & Companion compiled (\texttt{.olean}) \\
+\texttt{DiracTakabayasiOddViscosityBridge} & -- & \texttt{odd\_viscosity\_zero\_dissipation}, \texttt{madelung\_fubini\_study\_split} & Companion compiled (\texttt{.olean}) \\
+\texttt{OrthosymplecticSupermatrixAlgebra} & -- & \texttt{supertrace\_superbracket\_odd\_odd}, \texttt{isOSpLie\_superbracket\_odd\_odd}, \texttt{embedNambu\_isOSpLie\_iff}, \texttt{ber2x2\_body\_odd\_split} & Companion compiled (\texttt{.olean}; axioms OK) \\
+\texttt{OrthosymplecticSupermatrixBerezinian} & -- & \texttt{supertrace\_anticomm\_odd\_zero}, \texttt{isOSpEven\_anticomm\_odd}, \texttt{berezinianRatio\_body\_mul} & Companion compiled (\texttt{.olean}; axioms OK) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Drazin Radical, Static-Response Boundary, and Conic--Information Bridges (\texttt{mathlib-v4.36.0}).}
+Complementing Table~\ref{tab:lean_status}, the verified \texttt{mathlib-v4.36.0} extension modules \texttt{GoldstoneThoulessValatinDrazin.lean}, \texttt{ThoulessValatinStaticSoftMode.lean}, \texttt{OzakiHyperpowerDrazin.lean}, \texttt{DrazinMoorePenrosePartitionBridge.lean}, \texttt{Cl55SpinorVacuum.lean}, \texttt{BakamjianThomasTwistorLift.lean}, and \texttt{BirkhoffDikinLandauerCarnotBridge.lean} (built via \texttt{run\_locked\_lake\_build.py}, $6787$ jobs, \texttt{opengauss\_screener.py --strict} $0$ traps, and \texttt{\#print axioms} strictly within \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}; excluding \texttt{External/Auto/*}) formalize the shared index-2 nilpotent Drazin-zero algebraic class, static symmetric response uniqueness vs.\ soft-mode rank-changing incompatibility, Ozaki-II hyperpower $Q_{\mathrm{rad}}$-annihilation, Dikin ellipsoid affine invariance and radical flatness, iterated Birkhoff--Hilbert cone contraction, and finite Landauer--Carnot erasure bounds. Following the strict algebraic-class vs.\ physical-identity boundary, these finite-dimensional theorems model shared operator structure without asserting physical identity between nuclear QRPA radicals and spacetime twistors or deriving nuclear EDF masses from $k_B T \ln 2$.
+
+\begin{theorem}[Perturbed Krylov--Ritz Enclosure, \texttt{Ge64SpectralBounds.lean}]
+Let $H$ be a real symmetric $n\times n$ matrix (\texttt{H.IsHermitian}), $u \in \mathbb{R}^n$ a unit vector ($\|u\|_2=1$), $\theta\in\mathbb{R}$, and $w_q \in \mathbb{R}^n$ an emulated matrix-vector product satisfying $\|w_q - Hu\|_2 \le \varepsilon$. Then there exists an exact eigenvalue $\lambda_i$ of $H$ satisfying
+\begin{equation}
+|\lambda_i - \theta| \le \|w_q - \theta u\|_2 + \varepsilon.
+\end{equation}
+In addition, any signed \texttt{INT8} dot product of length $K \le 131{,}071$ satisfies $|\sum_{k} a_k b_k| \le 2^{31}-1$ without \texttt{INT32} overflow.
+\end{theorem}
+
+\begin{theorem}[Pure-State Metriplectic Obstruction, \texttt{NoncommGrassmannMetriplecticObstruction.\allowbreak lean} \& \texttt{SuperMetriplecticGrassmannian.\allowbreak lean}]
+Let $A$ be a unital associative ring and $R, G \in A$. Whenever $R$ and $G$ commute ($R G = G R$, as holds for any functional-calculus entropy gradient $G = -\ln R + \ln(1-R)$), the Grassmann double-commutator projection vanishes identically:
+\begin{equation}
+[R, [R, G]] = 0.
+\end{equation}
+Moreover, on the pure idempotent locus ($R^2 = R$), the symmetric Jordan metric operator $\mathcal{M}_R(X) = R(1-R)X + X R(1-R)$ vanishes identically ($\mathcal{M}_R(X)=0$). On this pure boundary $\partial\mathcal{P}_+$, conservative cranked HFB evolution $\dot{\mathcal{R}} = [\mathcal{R}, H'(\boldsymbol{\omega})]$ is finite-dimensional commutator precession; its Euler--Arnold identification is an algebraic analogy on compact CAR $\mathrm{O}(2N)/\mathrm{U}(N)$ (explicitly distinct from indefinite bosonic CCR $\mathrm{U}(N,N)$), whereas the double commutator $-[\mathcal{R},[\mathcal{R},H]]$ drives monotone Brockett Riemannian energy descent ($\dot{E} \le 0$, \texttt{EulerArnold\allowbreak Brockett\allowbreak Grassmann\allowbreak Bridge.lean}); genuine thermal GENERIC entropy production ($\dot{S} > 0$) therefore requires interior weights $0 < p_k < 1$ on $\mathcal{P}_+$ in a spectral Peirce decomposition $R = \sum_k p_k e_k$ (\texttt{spectralPeirce\_jordan\_trace\_pos}) paired with a division-free Morrison--Kaufman projected metric \texttt{morrisonMetric}. At the abstract algebraic level, \texttt{GeometricHydrodynamicsCasimirHorizonBridge.lean} proves zero drift of a chosen observable $J$ for its Pl\"ucker metriplectic flow under $[J,dH]=0$, and energy nonincrease under an additional positive-semidefinite mobility hypothesis. Applying these conditional results to the numerical $J_x$ and relaxation routine requires a model map identifying their observables, gradients, mobility, and update with the Lean inputs, plus verification of those hypotheses; this manuscript does not claim that every run satisfies them or that the algebra constructs a Navier--Stokes or super-Grassmannian solution.
+\end{theorem}
+
+\paragraph{Interpretation boundary.}
+The abstract coadjoint--Plucker bridge proves conservation of an observable
+$J$ when $[J,dH]=0$ for its specified metriplectic flow; its energy inequality
+also assumes a positive-semidefinite mobility. Applying this conditional result
+to a numerical $\langle\hat J_x\rangle$ and relaxation routine requires an
+explicit model map and verification of those hypotheses. Odd-particle sector
+retention is likewise algorithm-specific unless the update path is proved to
+remain in the stated connected component.
+
+\paragraph{Classical Grassmannian State Manifold vs.\ $\mathbb{Z}_2$-Graded Operator Algebra.}
+To maintain complete terminological precision for nuclear-structure referees, the live Julia numerical solvers in this study do \emph{not} run a coupled simultaneous $\mathrm{OSp}(2N|2B)$ time-stepper over Grassmann-odd coordinates. Instead, the HFB, 3D-TAC, and AMP+GCM routines evolve strictly on the classical orthogonal Grassmannian $\mathrm{O}(2N)/\mathrm{U}(N)$ (and its odd-parity coset $\mathrm{O}^-(2N)/\mathrm{U}(N)$ for blocked odd--odd configurations)~\cite{RingSchuck1980,BlaizotRipka1986,Thouless1960}, while the FMD Gaussian wave-packet width lane evolves separately on $\mathrm{Sp}(2,\mathbb{R})/\mathrm{U}(1)$. Particle--hole and parity selection rules (e.g., $P_+ Q_{3\mu} P_+ = 0$) are enforced by the $\mathbb{Z}_2$-graded Peirce $P_2 \oplus P_1 \oplus P_0$ decomposition of operators acting on that state space, whereas the $\mathbb{Z}_2$-graded orthosymplectic supermatrix algebra $\mathfrak{osp}(2N|2B)$, supertrace identities, and Berezinian/Schur-complement body reduction are formalized algebraically in Lean~4 (\texttt{OrthosymplecticSupermatrixBodySplit.lean}, \texttt{OrthosymplecticSupermatrixAlgebra.lean}, \texttt{SuperMetriplecticGrassmannian.lean})~\cite{Iachello1980,Balantekin1981,Iachello1987,Verbaarschot1985}. Table~\ref{tab:nuclear_dictionary} translates the standard nuclear-structure lexicon into its geometric and operator-algebraic counterparts.
+
+\begin{table}[htbp]
+\centering
+\caption{Dictionary between standard nuclear many-body terminology and the differential-geometric / $\mathbb{Z}_2$-graded operator-algebraic structures formalized in Lean~4.}
+\label{tab:nuclear_dictionary}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Nuclear Structure Term & Differential-Geometric / Algebraic Structure & Lean~4 Owner / Reference \\
+\midrule
+Slater determinant manifold & Complex Grassmannian $\mathrm{Gr}(A,N) = \mathrm{U}(N)/(\mathrm{U}(A)\times\mathrm{U}(N-A))$ & Orthogonal submanifold~\cite{RingSchuck1980} \\
+Bogoliubov vacua (Thouless theorem) & Compact orthogonal Grassmannian $\mathrm{O}(2N)/\mathrm{U}(N)$ & \texttt{HfbOrthogonalGrassmannian.lean}~\cite{Thouless1960} \\
+Thouless matrix $Z = V U^{-1}$ & Affine coordinates on the open Bruhat cell & \texttt{FermiHorizonBruhatBerezinian.lean} \\
+Onishi $0/0$ band-crossing breakdown & Bruhat horizon divisor $\lambda_{\min}(\Upsilon)=0$ & \texttt{KatoBruhatHorizonExactness.lean}~\cite{Onishi1966,Robledo2009} \\
+Collective phonons / QRPA / FMD widths & Non-compact symplectic Grassmannian $\mathrm{Sp}(2B,\mathbb{R})/\mathrm{U}(B)$ & \texttt{FMDJacobiSp2SiegelAction.lean} \\
+IBFM nuclear SUSY \& VWZ reactions & Lie supergroups $\mathrm{U}(6|\Omega)$, $\mathrm{OSp}(2N|2B)$ \& Berezinian & \texttt{OrthosymplecticSupermatrixBodySplit.lean}~\cite{Iachello1980,Balantekin1981,Iachello1987,Verbaarschot1985} \\
+\midrule
+Souriau observable & \texttt{available}/\texttt{unavailable} wrapper; never substitutes zeros for missing observables & \texttt{SouriauLieGroupThermodynamics.jl} \\
+Souriau cocycle datum & $\theta(gh) = \theta(g) + \operatorname{Ad}^*_g(\theta(h))$ affine $\mathfrak{g}^*$-valued cocycle & \texttt{CartanSouriauAffineCocycle.lean} \\
+Souriau affine action & $g \cdot \mu = \operatorname{Ad}^*_g(\mu) + \theta(g)$ on $\mathfrak{g}^*$ & \texttt{CartanSouriauAffineCocycle.lean} \\
+Souriau Gibbs multiplier & $\exp(-\langle\theta(g),\beta\rangle)$ weighting group elements in the partition sum & \texttt{CartanSouriauCocycleGibbsCharacter.lean} \\
+Souriau coadjoint crank & SO(3) coadjoint rotation preserving the $J^2$ Casimir on $\mathfrak{so}(3)^*$ & \texttt{SouriauLieGroupThermodynamics.jl} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Kinematic $\mathrm{Cl}(5,5)/\mathrm{Pin}(5,5)$ Split-Clifford Spine \& Epistemic Boundary.}
+Executing \texttt{test\_\allowbreak pin55\_\allowbreak split\_\allowbreak clifford.jl} on the $32\times 32$ Jordan--Wigner Fock representation $\Lambda^*(\mathbb{R}^5)$ confirms the split $\mathrm{Cl}(5,5)$ quadratures ($\max\|\{x_i,x_j\}-\delta_{ij}\| = 1.26\times 10^{-15}$, $\max\|\{y_i,y_j\}+\delta_{ij}\| = 1.26\times 10^{-15}$, $\max\|\{x_i,y_j\}\|=0.00$), the Majorana--Weyl $16_+\oplus 16_-$ split ($\|\Pi_{\mathrm{num}}-\Pi_{\mathrm{quad}}\| = 6.28\times 10^{-15}$, $\mathrm{Tr}=(16,16)$), the rank-45 $\mathfrak{spin}(5,5)$ even commutators ($[\mathfrak{so},\Pi]=0.00$) versus odd $\mathrm{Pin}^-(5,5)$ reflections ($\{\mathrm{Pin}^-,\Pi\}=0.00$), the para-K\"ahler $\mathrm{O}(5,5)/\mathrm{GL}(5,\mathbb{R})$ isotropic blocks ($\mathrm{iso} = (5.00\times 10^{-17}, 5.00\times 10^{-17})$, $\mathrm{pair} = 4.97\times 10^{-16}$), and the 5-graded Kantor--Tanaka quintic identity $\|\mathrm{ad}_{H_5}^5 - 5\,\mathrm{ad}_{H_5}^3 + 4\,\mathrm{ad}_{H_5}\|_F = 1.17\times 10^{-14}$ across Peirce sector dimensions $6/20/6$. In keeping with our strict epistemic boundary, $\mathrm{Cl}(5,5)/\mathrm{Pin}(5,5)$ and the 5-graded Kantor--Tanaka decomposition organize the \emph{kinematic CAR/Peirce geometry}---NOT dynamical nuclear Hamiltonian symmetries---and are machine-checked on disk by six compiled Lean~4.36.0 owners: the five-grade closure (\texttt{Cl55\allowbreak Operator\allowbreak FiveGrade\allowbreak Closure}), exterior spinor (\texttt{SplitClifford55\allowbreak ExteriorSpinor}), chiral sector bridge (\texttt{Cl55\allowbreak SpinGroup\allowbreak Chiral\allowbreak Sector\allowbreak Bridge}), split-pin reflection bridge (\texttt{Cl55\allowbreak RealSplit\allowbreak Pin\allowbreak Reflection\allowbreak Bridge}), orthogonal cover (\texttt{Pin55\allowbreak Orthogonal\allowbreak Cover}), and Krein representation (\texttt{Cl55SuperTKKKreinRepresentation}), all compiled to \texttt{.olean} on disk.
+
+% =========================================================================
+\section{GB10 Tensor-Core Engine \& Spectral Peirce Solvers}
+% =========================================================================
+
+\subsection{Hybrid Ozaki-II CRT Dispatch (\texttt{sm\_121})}
+
+Our CUDA engine (\texttt{ozaki2\_crt\_engine.cuh}) performs modular reduction over $S\in\{15,16\}$ coprime moduli, dispatches a single batched \texttt{INT8}$\to$\texttt{INT32} Tensor-Core kernel via \texttt{cublasGemmStrided\allowbreak BatchedEx}, and reconstructs exact 64-bit products via \texttt{\_\_uint128\_t} Garner reconstruction. To avoid cross-library \texttt{libcublas} symbol conflicts with Julia's \texttt{CUDA\_Runtime\_jll}, \texttt{ozaki2\_crt\_capi.cu} exposes a stream-aware C-ABI shared library (\texttt{libozaki2\_crt.so}) owning an isolated \texttt{cublasHandle\_t}. Dense contractions with $\min(M,N,K)\ge 256$ are routed to Ozaki-II CRT ($S=15$), whereas tall-skinny $N\times 4$ Block Lanczos matvecs stay on native \texttt{FP64}.
+
+\begin{table}[htbp]
+\centering
+\caption{Observed NVIDIA DGX Spark (GB10, \texttt{sm\_121}) crossover benchmark comparing native \texttt{cuBLAS} \texttt{FP64} against 15- and 16-modulus Ozaki-II CRT (\texttt{sweep\_ozaki\_threshold.sh}).}
+\label{tab:gb10_crossover}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$N$ & Block ($N\times 4$) Native & Block ($N\times 4$) $S=15$ & Square Native & Square $S=15$ & Speedup ($S=15$) & RelFrob Error \\
+\midrule
+256  & 0.038\,ms & 0.019\,ms & 0.131\,ms   & 0.037\,ms  & $3.57\times$ ($0.91$\,TFLOPS) & $5.754\times 10^{-16}$ \\
+512  & 0.046\,ms & 0.062\,ms & 0.818\,ms   & 0.189\,ms  & $4.33\times$ ($1.42$\,TFLOPS) & $7.828\times 10^{-16}$ \\
+1024 & 0.206\,ms & 0.177\,ms & 6.105\,ms   & 1.125\,ms  & $5.43\times$ ($1.91$\,TFLOPS) & $1.089\times 10^{-15}$ \\
+2048 & 0.185\,ms & 1.969\,ms & 45.464\,ms  & 6.365\,ms  & $7.14\times$ ($2.70$\,TFLOPS) & $1.527\times 10^{-15}$ \\
+4096 & 0.632\,ms & 4.872\,ms & 340.540\,ms & 31.917\,ms & $\mathbf{10.67\times}$ ($\mathbf{4.31}$\,TFLOPS) & $2.147\times 10^{-15}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_gb10_ozaki_scaling.pdf}
+  \caption{NVIDIA DGX Spark (GB10, \texttt{sm\_121}) dense \texttt{DGEMM} throughput ($0.26\text{--}0.40$\,TFLOPS native \texttt{FP64} vs.\ $0.91\text{--}4.31$\,TFLOPS 15-modulus Ozaki-II CRT), relative Frobenius error, and tall-skinny $N\times 4$ Block Lanczos routing threshold ($N_{\min}=256$).}
+  \label{fig:gb10_scaling}
+\end{figure}
+
+Using this hybrid routing inside Wu--Simon Thick-Restart Block Lanczos (\texttt{gpu\_block\_lanczos.jl}, $N=2048$, $b=4$, $k=6$, 11~cycles, 672~matvecs) reduces the maximum eigenvalue discrepancy against \texttt{LAPACK} from $12.1$\,keV (fixed window) down to $\mathbf{1.85\times 10^{-8}}$\,\textbf{keV} in $0.639\text{--}0.645$\,s.
+
+\paragraph{Grace Cortex-X925 CPU vs.\ GB10 Tensor-Core Roofline.}
+Because Ozaki-II CRT replaces a single \texttt{FP64} contraction with $\sim 16$ modular \texttt{INT8} \texttt{GEMM} passes, it is intrinsically GPU-native: on the host Grace Cortex-X925 CPU (\texttt{3.90\,GHz}, 10~pinned cores), our clean-room \texttt{X925\_FP64} kernel hits $477.1$\,GFLOPS at $N=2048$ ($98.7\%$ of OpenBLAS \texttt{armv8} peak $483.5$\,GFLOPS), whereas CPU \texttt{SMMLA} (\texttt{i8mm}) CRT peaks at $89.0$\,GFLOPS because CPU $4\text{--}8\times$ \texttt{INT8/FP64} throughput cannot amortize the $16\times$ pass overhead. On the GB10 GPU, $64\times$ \texttt{INT8} Tensor-Core acceleration delivers $1908.9$\,GFLOPS ($5.33\times$ over \texttt{GPU\_FP64} at $N=2048$, Table~\ref{tab:x925_vs_gb10_crt}), motivating heterogeneous dispatch ($N \le 256$ on CPU \texttt{FP64}, $N > 256$ on GB10 Ozaki-II CRT).
+
+\begin{table}[htbp]
+\centering
+\caption{Grace Cortex-X925 CPU vs.\ GB10 GPU \texttt{DGEMM} roofline (GFLOPS, \texttt{x925\_ozaki\_cpu\_gpu\_report.txt}).}
+\label{tab:x925_vs_gb10_crt}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$N$ & \texttt{OB\_armv8} & \texttt{X925\_FP64} & \texttt{X925\_i8mm\_CRT} & \texttt{GPU\_FP64} & \texttt{GPU\_Ozaki2} & $\epsilon_{\mathrm{rel}}^{\mathrm{GPU}}$ \\
+\midrule
+60   & 57.6  & 50.6  & 1.2  & 11.3  & 21.6   & $3.24\times 10^{-16}$ \\
+120  & 67.5  & 56.3  & 9.3  & 67.7  & 147.4  & $4.18\times 10^{-16}$ \\
+256  & 167.0 & 5.1   & 22.7 & 4.8   & 728.4  & $4.31\times 10^{-16}$ \\
+512  & 301.5 & 29.8  & 43.6 & 33.6  & 38.4   & $4.38\times 10^{-16}$ \\
+1024 & 436.7 & 160.6 & 62.8 & 238.6 & 306.8  & $4.48\times 10^{-16}$ \\
+2048 & 483.5 & 477.1 & 89.0 & 357.9 & 1908.9 & $4.65\times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Peirce Projectors and Continuous-Phase Onishi PNP}
+
+Our module \texttt{peirce\_projectors.jl} constructs mutually orthogonal shell ($\{P_{0f_{7/2}}, P_{fp}, P_{0g_{9/2}}\}$), parity, and cranking-signature ($P_{\pm i} = \frac{1}{2}(I \mp i e^{-i\pi J_x})$) idempotents verified to $<10^{-12}$. Particle-number projection over $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ evaluates vectorized \texttt{BLAS} transition fields ($\Gamma_\phi, \Delta_\phi$) while factoring out the mean winding phase $\alpha(\phi_p,\phi_n) = [(2Z_t - N_p^{\mathrm{orb}})\phi_p + (2N_t - N_n^{\mathrm{orb}})\phi_n]/N$ and unwrapping the 2D Onishi overlap $\sqrt{\det M_{\mathrm{flat}}}$ continuously across branch cuts.
+
+\subsection{Sealed Lean 4 Algebraic Spine, Deformed TMR RHB, and Klein--Pl\"ucker Triaxial Extension}
+
+At the formal verification layer (\texttt{info-\allowbreak geometry-\allowbreak lean-\allowbreak v4.36.0}, commit \texttt{ccfa\allowbreak ab10\allowbreak 0174\allowbreak e4f8\allowbreak bfd9\allowbreak ab12\allowbreak 410d\allowbreak 6527\allowbreak e9dc\allowbreak bb40}), a 10-module Lean~4 algebraic spine (8 newly sealed spectral, Ozaki--CRT, Krein--Cayley, and Klein--Pl\"ucker modules combined with 2 pre-existing \texttt{HEAD} modules, \texttt{Twisted\allowbreak Plabic\allowbreak Tensor\allowbreak Net} and \texttt{Nuclear\allowbreak DFT\allowbreak Kinetic\allowbreak Functional}; 126 theorems total) passes strict staged proxy gates, full \texttt{.olean} compilation, and kernel \texttt{\#print axioms} audits depending solely on the standard axioms $\{\texttt{propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound}\}$.
+
+Correspondingly, the cylindrical 2D NL3 + cutoff-free Tian--Ma--Ring (TMR) separable pairing solver (\texttt{dirac\_walecka\_deformed\_tmr\_natural\_gb10.jl}, kernel residual $1.61\times 10^{-15}$) reproduces $^{16}\mathrm{O}$ ($E_{\mathrm{tot}}=-128.763\;\mathrm{MeV}$, $\int\rho_s/A=0.97052$) and $^{64}\mathrm{Ge}$ prolate/octupole configurations ($E_{\mathrm{tot}}=-537.149$ and $-534.497\;\mathrm{MeV}$) with zero symmetry leakage and Krein--Cayley idempotency $1.441\times 10^{-14}$ on $\Omega$-blocks ($D_{\mathrm{tot}}=710$, CRT rel.\ diff.\ $7.412\times 10^{-16}$). On $N_{\mathrm{sh}}=10$ heavy octupole anchors, it resolves $\Delta E_{\mathrm{oct}}(^{144}\mathrm{Ba})=-1.068\;\mathrm{MeV}$ ($|\beta_3|=0.1854$) and $\Delta E_{\mathrm{oct}}(^{224}\mathrm{Ra})=-1.805\;\mathrm{MeV}$ ($|\beta_3|=0.0809$) with $\mathrm{MaxSchur}\le 2.58\times 10^{-12}$, handing off cleanly into the $\mathrm{OSp}(192|32)$ Soloviev QPM flow across the Bruhat horizon ($t=2.0$: $\|R_{\mathrm{crt}}^2-R\|/\|R\|=8.944\times 10^{-15}$, CPU/CRT rel.\ diff.\ $1.585\times 10^{-16}$). In 3D Cartesian $D_{2h}$ coordinates (\texttt{triaxial\_klein\_plucker\_tmr\_gb10.jl}, 1D$\times$1D$\times$1D TMR error $4.58\times 10^{-16}$), Klein--Pl\"ucker $\mathbb{P}^5$ chart switching traverses $t_*=\pi/2$ with $|\text{Quadric}|=0$ and $\mathrm{SO}(3,3)$ split-form error $1.78\times 10^{-15}$, driving triaxial $^{64}\mathrm{Ge}$ ($\beta\in[0,0.22]$, $\gamma\in[0,60^\circ]$) at zero symmetry leakage and GB10 CRT speedups of $4.12\times$ ($1.38\;\mathrm{TFLOPS}$, rel.\ diff.\ $7.85\times 10^{-16}$) at $N=512$ and $5.25\times$ ($1.95\;\mathrm{TFLOPS}$, rel.\ diff.\ $1.10\times 10^{-15}$) at $N=1024$.
+
+% =========================================================================
+\section{Four-Pillar \texorpdfstring{$^{64}\mathrm{Ge}$}{64Ge} Nuclear Structure Benchmarks}
+% =========================================================================
+
+We evaluate $^{64}\mathrm{Ge}$ outside a $^{56}\text{Ni}$ core ($4p+4n$ across $1p_{3/2}, 0f_{5/2}, 1p_{1/2}, 0g_{9/2}$; 44 M-scheme orbitals, \texttt{Ge64\_Ni56core\_fpg92.snt}, mass scaling $(64/58)^{-0.3}$, 334 unique TBMEs, round-trip J-scheme error $1.55\times 10^{-15}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Cross-pillar $^{64}\mathrm{Ge}$ benchmarks ($^{56}\text{Ni}$ core, 44~M-scheme orbitals) alongside the VMI+Coriolis collective model.}
+\label{tab:ge64_synthesis}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Method / Pillar & $E(0^+_1)$ (MeV) & $E_x(3^-_1)$ / Scale & Observed Physical Signature \\
+\midrule
+Static HFB \texttt{SO(88)/U(44)} & $-26.81982$ & $\|\rho_{fp,g_{9/2}}\|_F = 0$ & Parity-broken seed collapses to $0$; $\|R^2-R\|_F \approx 1.5\text{--}2.0\times 10^{-13}$ \\
+Cranked HFB ($\hbar\omega=0.40$) & $-24.53642$ & $\langle J_x\rangle = 12.7226\hbar$ & $\langle n(0g_{9/2})\rangle = 2.0000$; $J_{\max}=24\hbar$ at $\hbar\omega\ge 1.00$\,MeV \\
+Metriplectic HFB (closed) & $-24.81461$ & $\|R^2_{\mathrm{mix}}\text{ comm}\| = 1.53\times 10^{-14}$ & Monotone $\Delta S = +1.2307$\,nat; $\max|\Delta E| = 9.38\times 10^{-3}$\,MeV \\
+Metriplectic HFB (open) & $-26.75801$ & $\|R^2-R\|_F \sim 2.2\times 10^{-13}$ & Cascades from $12.72\hbar \to 0.32\hbar$, $\langle n(0g_{9/2})\rangle: 2.00 \to 0.10$ \\
+Native 3D AMP+GCM & $-29.71431$ & $2104.27$\,keV (AMP $-28.71813$) & $B(E3)=1413.69\,e^2\mathrm{fm}^6$ ($5.81$\,W.u.); $B(E2; 2^+_1\to 0^+_1)=228.01\,e^2\mathrm{fm}^4$ ($14.99$\,W.u.); $13.23$\,s \\
+4-QN DMRG ($\chi=384$) & $-30.05608$ & $4369.65$\,keV & $-3.24$\,MeV beyond HFB; $I_{ij}$ shifts from Kramers to $pn$-octupole \\
+4-QN DMRG (Fiedler $\chi=384$) & $-30.38914$ & $\lambda_2=0.018122$ & $+333.1$\,keV gain in 1 sweep; interleaved $(p,n)$ quartets (MPO dim $690$) \\
+4-QN DMRG (Can.-NO + Fiedler) & $-30.67812$ & MPO $1284$\,s (dim $690$) & $+289.0$\,keV vs.\ Fiedler ($+622.0$\,keV vs.\ orig); $\chi=256$ hits $-30.43420$\,MeV \\
+Exact \texttt{KSHELL} + Lifetimes & $-32.27321$ & $2608$\,keV & $\tau(2^+_1; E_{\mathrm{exp}})=4.21$\,ps (Exp $3.8(6)$); $B(E3;3^-_1\to 0^+_1)=2267.6\,e^2\mathrm{fm}^6$ ($9.32$\,W.u., $\tau=18.05$\,ps) \\
+VMI + Coriolis Fit & $\mathcal{J}_0=0.851\text{\,MeV}^{-1}$ & $2970$\,keV (Exp) & $\Delta E_{\mathrm{inv}}=2652$\,keV, $V_{\mathrm{Cor}}=118.6$\,keV, $\Delta\mathcal{J}=11.69\text{\,MeV}^{-1}$ \\
+$^{40}\mathrm{Ca}$-Core HFB \texttt{SO(120)/U(60)} & $-427.97447^{*}$ & $\Delta N^2 = 0$ (PNP) & $\chi$EFT VS-IMSRG; $h_p+h_n=1.5375$ ($0f_{7/2}$), $\|P_{0f_{7/2}}\rho P_{fp}\|_F=1.0992$ \\
+$^{68}\mathrm{Se}$ Dual-Core HFB+PNP & $-47.55932$ / $-513.37977^{*}$ & $\Delta E_{\mathrm{coex}}=0.263$\,MeV$^{*}$ & $^{56}\mathrm{Ni}$: $\langle n(0g_{9/2})\rangle=4.0$; $^{40}\mathrm{Ca}$: $h_{\mathrm{tot}}=1.4871$ (obl.), $\|\Delta\|=2.2839$\,MeV ($\omega=0.6$) \\
+$^{72}\mathrm{Kr}$ Dual-Core HFB+PNP & $-69.26251$ / $-601.37736^{*}$ & $+3.105$\,MeV ($0g_{9/2}^6$) & $^{56}\mathrm{Ni}$: $pn$-paired prolate ($E_{\mathrm{PNP}}=-65.30866$); $^{40}\mathrm{Ca}$: $\|\Delta\|=3.5630$\,MeV \\
+$^{80}\mathrm{Br}$ 3D-TAC + Krein CRT & $-85.96921$ ($\omega=0$) & $\chi_{\mathrm{hand}}=\pm 0.2035$ ($\omega=0.4$) & $\pi g_{9/2}(1/2)\otimes\nu g_{9/2}(9/2)$ beats planar; $|\chi_++\chi_-|=0$; CRT err $1.169\times 10^{-14}$ \\
+\bottomrule
+\end{tabular}}
+\par\vspace{2pt}
+{\footnotesize $^{*}$Valence energy relative to $^{40}\mathrm{Ca}$ core (\texttt{Ge64\_Ca40core\_chiEFT.snt}, 60 orbitals); $^{56}\mathrm{Ni}$-core rows are relative to $^{56}\mathrm{Ni}$.}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_cranked_hfb_alignment.pdf}
+  \caption{Cranked $\mathrm{SO}(88)/\mathrm{U}(44)$ Routhian sweep ($\hbar\omega=0.00\text{--}1.50$\,MeV): (a) stepwise $(0g_{9/2})$ rotational alignment reaching the exact maximal valence spin $J_{\max}=24\,\hbar$ ($\langle n(0g_{9/2})\rangle=4.000$); (b) Routhian $E'(\omega)$ verifying $dE'/d\omega = -\langle \hat{J}_x\rangle = -24.000\,\hbar$ along the termination plateau, alongside Coriolis pairing activation $\|\Delta\|_F$.}
+  \label{fig:cranked_hfb}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_dmrg_correlation_anatomy.pdf}
+  \caption{44-orbital 4-QN $(Z,N,M_2,P)$ fermionic DMRG results for $^{64}\mathrm{Ge}$: (a) variational energy convergence ($\chi=32\to 384$) bridging static HFB and exact \texttt{KSHELL}; (b) directly observed top two-orbital mutual information links $I_{ij}$ showing coherent Kramers-twin pairing in $0^+_1$ ($\sum s_i = 13.3811$) breaking into same-species aligned pairs and cross-shell $p0g_{9/2}\text{--}n0g_{9/2}$ octupole entanglement ($I=0.04726$) in $3^-_1$ ($\sum s_i = 14.9890$).}
+  \label{fig:dmrg_anatomy}
+\end{figure}
+
+\subsection{Numerical Verification of the Obstruction Theorem \& Radiative Selection Rules}
+Executing \texttt{ge64\_metriplectic\_hfb.jl} confirms Theorem~2 numerically: on a mixed Nambu state $R_{\mathrm{mix}} = 0.85\,R_{\mathrm{crank}} + 0.075\,I$, $\| [R_{\mathrm{mix}}, [R_{\mathrm{mix}}, \nabla S]] \|_F = 1.532\times 10^{-14}$. Replacing $[R,[R,\nabla S]]$ with the constraint-projected Bures/Kubo--Mori metric yields strictly monotonic entropy growth ($23.4418 \to 24.6725$\,nat) while conserving $\langle N_p\rangle = \langle N_n\rangle = 5.0500$ and holding $\max|\Delta E_{\mathrm{HFB}}| = 9.375\times 10^{-3}$\,MeV.
+
+On the spectroscopy side, isospin-conserving \texttt{KSHELL} (\texttt{JUN45}) confirms $B(E1)\equiv 0.000\,e^2\mathrm{fm}^2$ identically across all odd-to-even branches. With core-polarized charges $(1.7, 0.7)$ at $E_{\mathrm{exp}}$, \texttt{compute\_\allowbreak lifetimes.py} extracts $\tau(2^+_1)=4.21$\,ps (within $1\sigma$ of $3.8(6)$\,ps), $\tau(4^+_1)=948$\,fs, and predicted $B(E3; 3^-_1\to 0^+_1)=2267.6\,e^2\mathrm{fm}^6$ ($9.32$\,W.u., $\tau=18.05$\,ps; $6.46$\,W.u.\ for $(1.5,0.5)$). At $\chi=384$, 4-QN DMRG triples $\langle n(0g_{9/2})\rangle$ from $0.411$ ($0^+_1$) to $1.198$ ($3^-_1$) with dimensionless unit-$R^3$ $E3$ matrix element $|\langle 3^-_1, M=3 \mid \hat{O}_{E3}(+3) \mid 0^+_1, M=0\rangle| = 0.10960$, while separate proton/neutron MPO evaluations give strictly in-phase amplitudes $M_p = +0.037019$ and $M_n = +0.108136$ ($M_p M_n = +0.004003 > 0$, producing exact $2.000\times$ coherent $E3$ doubling at $(1.5,0.5)$). Reordering the 1D chain by the Fiedler vector of $I_{ij}$ ($\lambda_2=0.018122$, MPO \texttt{maxlinkdim} $406\to 690$) lowers the variational bound by $333.1$\,keV to $-30.38914$\,MeV in a single $\chi=384$ sweep, and rotating the basis inside each exact $(t_z, m_2, P)$ block into the canonical natural-orbital eigenbasis (\texttt{ge64\_dmrg\_canonical\_hfb.jl}, $\|U^\top U - I\|_F = 1.60\times 10^{-15}$, $|\Delta\|V\|_F| = 1.51\times 10^{-12}$, MPO build $1284$\,s) already beats Fiedler $\chi=384$ at $\chi=256$ ($-30.43420$\,MeV) and reaches $-30.67812$\,MeV at $\chi=384$ ($289.0$\,keV below Fiedler and $622.0$\,keV below spherical, cutting the $\chi=384$ gap to exact \texttt{KSHELL} by $28\%$ without losing any exact QN):
+\begin{align*}
+  E_{\mathrm{KSHELL}}(-32.27321)
+  &\le E_{\mathrm{DMRG\text{-}NO}}(-30.67812)
+  \le E_{\mathrm{DMRG\text{-}Fiedler}}(-30.38914) \\
+  &\le E_{\mathrm{DMRG}}(-30.05608)
+  \le E_{\mathrm{HFB}}(-26.81982)\,\mathrm{MeV},
+\end{align*}
+with symmetry-blocked $P/Q/G$ v2RDM SDP lower bounding implemented in \texttt{ge64\_v2rdm\_sdp.jl}.
+Complementing this, a five-point numerical audit of our native 3D AMP+GCM engine (\texttt{amp\_\allowbreak gcm\_\allowbreak 3d\_\allowbreak engine.jl} via \texttt{audit\_\allowbreak amp\_\allowbreak gcm\_\allowbreak 3d\_\allowbreak residuals.jl}, \texttt{AUDIT\_3D\_AMP\_GCM\_PASSED}) verifies: (i) $2\times 2$ Pfaffian sign flip and $4\times 4$ analytic Parlett--Reid matching to $0.000\times 10^0$ ($6\times 6$ congruence error $\le 4.79\times 10^{-15}$); (ii) nonzero $^{64}\mathrm{Ge}$ $L=3$ octupole matrix strength $\sum_{\mu=-3}^3 \|T_{3\mu}\|_F^2 = 56328.6732$ strictly confined to opposite-parity $fp \leftrightarrow 0g_{9/2}$ blocks (same-parity \texttt{++}/\texttt{--} max norm $0.000\times 10^0$); (iii) raw norm/Hamiltonian Hermiticity defects $\le 4.97\times 10^{-15}$; and (iv) the exact Hill--Wheeler whitening-residual contract $X^\dagger r = (\widetilde{H}y - Ey) - E\,d(y)$ (\texttt{HillWheeler\allowbreak Whitening\allowbreak Residual\allowbreak Audit.lean}) to $1.71\times 10^{-15}\text{--}1.78\times 10^{-14}$ with $\|X^\dagger r\| \le 7.42\times 10^{-14}$, explaining why ambient residuals $\|r_{\mathrm{full}}\| \le 1.07\times 10^{-7}$ remain finite only in truncated null norm directions ($21 \to 4$ for $3^-_1$) while Euler-mesh $(12,16,12)$ vs.\ $(16,22,16)$ observables stay invariant to $10^{-5}$\,MeV.
+To quantify $^{56}\text{Ni}$-core breaking directly, generating the $\chi$EFT VS-IMSRG interaction (EM500 N3LO, 60 orbitals) via \texttt{NuclearToolkit.jl} and running preconditioned \texttt{SO(120)/U(60)} HFB yields $\langle 8-n_p(0f_{7/2})\rangle = 0.7569$ proton holes and $\langle 8-n_n(0f_{7/2})\rangle = 0.7806$ neutron holes ($1.5375$ total across $Z,N=28$), with strong cross-shell quadrupole Peirce coupling $\|P_{0f_{7/2}}\rho P_{fp}\|_F = 1.0992$; both parity-conserving ($E_{\mathrm{HFB}}=-427.97447$\,MeV) and parity-breaking ($E_{\mathrm{HFB}}=-427.97374\to E_{\mathrm{PNP}}=-427.97447$\,MeV) seeds remain statically octupole-soft ($\|P_a\rho P_{0g_{9/2}}\|_F = 0$, $\langle n(0g_{9/2})\rangle=0$).
+
+% =========================================================================
+\subsection{Scope, Model-Space Hierarchy, and the \texorpdfstring{$A \approx 64\text{--}80$}{A~64-80} Structural Island}
+% =========================================================================
+All four benchmark targets—$^{64}\mathrm{Ge}$, $^{68}\mathrm{Se}$, $^{72}\mathrm{Kr}$, and $^{80}\mathrm{Br}$—sit inside a unified $fp + 0g_{9/2}$ structural island ($N=44$ for the $^{56}\mathrm{Ni}$ core; $N=60$ for the $^{40}\mathrm{Ca}$ core), where the intruder $0g_{9/2}$ orbital intrudes into the normal-parity $fp$ shell alongside dual deformed shell gaps at $N,Z=34$ (both oblate and prolate) and $36$ (oblate), and $^{64}\mathrm{Ge}$, $^{68}\mathrm{Se}$, $^{72}\mathrm{Kr}$ serve as classical $N=Z$ waiting-point nuclei in the astrophysical \emph{rp}-process (Table~\ref{tab:phase_map}).
+
+\begin{table}[htbp]
+\centering
+\caption{Unified $A \approx 64\text{--}80$ phase map inside the $fp + 0g_{9/2}$ model space (benchmarked in the same algorithmic stack).}
+\label{tab:phase_map}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Nucleus & $(Z, N)$ & Experimental Anchor & Dominant Structural Regime \\
+\midrule
+$^{64}\mathrm{Ge}$ & $(32, 32)$ & $3^-_1 = 2970$\,keV ($E3$ + $2068$\,keV $E1+M2$) & Triaxial / octupole-soft entrance ($fp \leftrightarrow 0g_{9/2}$) \\
+$^{68}\mathrm{Se}$ & $(34, 34)$ & Oblate g.s.\ band + excited prolate ($1594$\,keV) & Dual $N=Z=34$ gap; single triaxial ($47.80^\circ$) / spherical--oblate ($^{40}\mathrm{Ca}$) \\
+$^{72}\mathrm{Kr}$ & $(36, 36)$ & $0^+_2 = 671$\,keV ($\tau = 38(3)$\,ns) shape isomer & Oblate g.s.\ ($60.00^\circ$) below paired triaxial ($\gamma=34.46^\circ$) minimum \\
+$^{80}\mathrm{Br}$ & $(35, 45)$ & $A \approx 80$ chiral doublet ($\pi g_{9/2} \otimes \nu g_{9/2}$) & Chiral vibration / soft-aplanar ($\chi = \mathcal{T}\mathcal{R}_2(\pi)$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Rotational-Invariant $3\times 3$ Quadrupole Classification \& Full-HO vs.\ Subshell-Projected Decomposition ($A=64\text{--}72$).}
+Because unconstrained 3D HFB can settle into arbitrarily rotated principal-axis orientations (where $Q_{20}(z)$ alone switches sign under a $90^\circ$ axis permutation), we evaluate the full traceless Cartesian quadrupole tensor $T_{\alpha\beta} = \mathrm{Re}\,\mathrm{Tr}(Q_{\alpha\beta}\rho)$ and its $\mathrm{SO}(3)$-invariant Hill--Wheeler norms $(Q_{\mathrm{tot}}, \gamma)$ formalized in \texttt{QuadrupoleTensor\allowbreak Invariants.lean} (\texttt{quadNormSq\_\allowbreak conj\_\allowbreak orthog}, \texttt{trace\_\allowbreak quad\_\allowbreak peirce\_\allowbreak split}) across both the subshell-projected diagonal block tensor ($c_{nlj} = -(2n+l+\tfrac{3}{2})/[2j(j+1)]$, matching \texttt{q20\_diag} to $\sim 10^{-13}$) and the exact full harmonic-oscillator $r^2 Y_{2\mu}$ tensor including all inter-subshell Laguerre radial overlaps (\texttt{full\_quadrupole\_tensor.jl}, self-tested on $N=44, 60$ to $\Delta Q_{\mathrm{tot}}, \Delta\gamma \le 6.4\times 10^{-14}$ and $\langle 0f|r^2/b^2|1p\rangle = -\sqrt{14}$; Table~\ref{tab:quadrupole_full_vs_intra}):
+\begin{itemize}
+  \item \emph{$^{64}\mathrm{Ge}$ ($Z=N=32$) --- Core-Breaking Quasi-$\mathrm{SU}(3)$ Collectivity, Early Parity-Flip Horizon, \& Quantized Bruhat Floor:} On the $^{56}\mathrm{Ni}$ core, the subshell-projected tensor gives $(Q_{\mathrm{intra}}, \gamma_{\mathrm{intra}}) = (10.4434, 32.85^\circ)$ while inter-subshell $1p\leftrightarrow 0f$ couplings shift the Full-HO tensor to $(Q_{\mathrm{full}}, \gamma_{\mathrm{full}}) = (24.7457, 19.72^\circ)$. Opening the $^{40}\mathrm{Ca}$ core produces a $5.67\times$ jump from $Q_{\mathrm{intra}} = 5.3240$ to $Q_{\mathrm{full}} = 30.1729$ at exact axial oblate $\gamma = 60.00^\circ$, directly translating the grade-$\pm 1$ Peirce cross-shell norm $\|P_{0f_{7/2}}\rho P_{fp}\|_F = 1.0992$ into $82\%$ off-diagonal $0f_{7/2}\leftrightarrow 1p_{3/2}$ / $1p\leftrightarrow 0f$ $\mathrm{E}2$ coherence. Under cranking on $^{56}\mathrm{Ni}$ (\texttt{diagnose\_ge64\_bruhat\_quadrupole.jl}), promoting one nucleon into the unique positive-parity $0g_{9/2}$ orbital at $\hbar\omega = 0.20$\,MeV ($\langle n(0g_{9/2})\rangle = 1.0000$, $\langle J_x\rangle = 6.477\,\hbar$, $\|\Delta\|_F = 2.8389$\,MeV) flips the total nuclear parity to $\pi=-1$, crossing the Thouless-chart boundary (the Bruhat divisor/horizon of $\mathrm{SO}(2N)/\mathrm{U}(N)$ where $\langle \Phi_0|\Phi\rangle = 0$ and Onishi/Thouless transition densities become singular; $\lambda_{\min}(\Upsilon) = 3.00\times 10^{-14}$, $\sigma_{\min} = 1.74\times 10^{-7}$), followed by $0g_{9/2}^2$ Mottelson--Valatin pairing collapse ($\|\Delta\|_F = 0$, $\langle J_x\rangle = 12.723\,\hbar$, $\lambda_{\min} = 0.0000$, $\sigma_{\min} = 6.27\times 10^{-10}$) at $\hbar\omega = 0.40$\,MeV and exact $24^+$ shell-model band termination ($J_x = 24.000\,\hbar$, $\gamma = 60.00^\circ$) at $\hbar\omega \ge 1.00$\,MeV. Across $n(0g_{9/2}) \in \{1, 2, 4\}$, the observed Frobenius distances $\|\mathcal{R}-\mathcal{R}_0\|_F \in \{2.253, 3.154, 4.728\}$ track directly above the quantized Halmos horizon floors $\sqrt{\mathrm{Tr}(P_0)} = \sqrt{4\,n(0g_{9/2})} \in \{2.000, 2.828, 4.000\}$---in sharp contrast to $^{68}\mathrm{Se}$ and $^{72}\mathrm{Kr}$, which start in $0g_{9/2}^4$ at $\omega=0$ and reach their Thouless/Bruhat crossings at $\hbar\omega = 0.60$\,MeV (Fig.~\ref{fig:bruhat_phase}(a)).
+  \item \emph{$^{68}\mathrm{Se}$ ($Z=N=34$) --- Rotated Triaxial Single Minimum ($^{56}\mathrm{Ni}$) vs.\ Spherical--Oblate Coexistence ($^{40}\mathrm{Ca}$):} On the $^{56}\mathrm{Ni}$ core, all four seeds (\texttt{oblate}, \texttt{prolate}, \texttt{default}, \texttt{g92\_seeded}) converge to $E_{\mathrm{HFB}} = E_{\mathrm{PNP}} = -47.55932$\,MeV ($\langle n(0g_{9/2})\rangle=4.0000$) with opposite-sign $Q_{20}(z) = -28.646$ vs.\ $+19.686$, which full tensor diagonalization identifies as principal-axis permutations of a \emph{single triaxial minimum}: $(Q_{\mathrm{intra}}, \gamma_{\mathrm{intra}}) = (29.3079, 47.80^\circ)$ shifts under full inter-subshell $fp$ coupling to $(Q_{\mathrm{full}}, \gamma_{\mathrm{full}}) = (39.3262, 34.53^\circ)$ ($+34.2\%$ magnitude, $-13.3^\circ$ toward the maximally triaxial saddle). Opening the $^{40}\mathrm{Ca}$ core yields distinct spherical--oblate coexistence: a spherical ground state ($Q_{\mathrm{tot}} = 0.0000$, $E_{\mathrm{HFB}} = -513.37977$\,MeV) sits $0.26298$\,MeV below a pure axial oblate minimum ($Q_{\mathrm{intra}} = 15.5473 \to Q_{\mathrm{full}} = 39.3111$ at $\gamma = 60.00^\circ$, $E_{\mathrm{HFB}} = -513.11678$\,MeV, $h_p+h_n=1.4871$), with Kato cranking minima $\lambda_{\min}(\Upsilon) = 8.69\times 10^{-7}$ at $\hbar\omega=0.60$\,MeV ($^{56}\mathrm{Ni}$) and $1.72\times 10^{-4}$ at $\hbar\omega=0.80$\,MeV ($^{40}\mathrm{Ca}$).
+  \item \emph{$^{72}\mathrm{Kr}$ ($Z=N=36$) --- Oblate Ground State, Prolate-Triaxial Paired $0g_{9/2}^6$ Minimum, and Exact Thouless/Bruhat Orthogonality:} On the $^{56}\mathrm{Ni}$ core, the pure axial oblate ground state ($E_{\mathrm{HFB}}=-69.26251$\,MeV, $Q_{\mathrm{intra}}=29.0596 \to Q_{\mathrm{full}}=45.4770$ at $\gamma=60.00^\circ$, $\langle n(0g_{9/2})\rangle=4.0000$, with \texttt{default\_pbreak} at $Q_{20}(z)=+14.503$ rotated by $90^\circ$) lies $+3.10518$\,MeV below a distinct paired excited minimum ($\langle n(0g_{9/2})\rangle=6.0000$, $\|\Delta\|_F=3.2310$\,MeV, $E_{\mathrm{HFB}}=-66.15733$\,MeV, $E_{\mathrm{PNP}}=-65.30866$\,MeV) whose full $r^2 Y_{2\mu}$ coherence boosts deformation by $+38.2\%$ ($30.6881 \to 42.4080$) and rotates $\gamma$ across $30^\circ$ ($34.46^\circ \to 23.97^\circ$) into the prolate-triaxial sector toward the experimental $0^+_2$ shape isomer. On $^{40}\mathrm{Ca}$, \texttt{default\_pbreak} relaxes to a weakly oblate minimum ($Q_{\mathrm{intra}}=2.5298 \to Q_{\mathrm{full}}=4.2022$, $\gamma=60.00^\circ$, $E_{\mathrm{HFB}}=-601.37735$\,MeV). Along cranking, smooth intra-band rotation preserves $\lambda_{\min}(\Upsilon)\ge 0.85060$ through $\hbar\omega=0.80$\,MeV, whereas the $^{56}\mathrm{Ni}$ coexistence sweep reorients the oblate symmetry axis onto $z$ at $\hbar\omega=0.20, 0.40$\,MeV inside the open Thouless chart ($P_0 = 0$, with all $\|\mathcal{R}-\mathcal{R}_0\|_F^2 = 6.861^2$ sitting in the smooth generic Halmos $P_2$ block and $\lambda_{\min}(\Upsilon) = 2.45\times 10^{-3}, 1.42\times 10^{-3}$), before dropping $\|\mathcal{R}-\mathcal{R}_0\|_F$ by half to $2.888$ at $\hbar\omega=0.60$\,MeV right as a 2qp band crossing hits exact machine-zero orthogonality ($\lambda_{\min}(\Upsilon)=0.00000$, $\sigma_{\min}(W_0^\dagger W)=1.543\times 10^{-16}$, $|\lambda_{\min}-\sigma_{\min}^2|=2.38\times 10^{-32}$); by the Halmos central trace split formalized in \texttt{HalmosTwoProjectionBruhatHorizon.lean} (\texttt{trace\_diff\_sq\_halmos\_split}), $\|\mathcal{R}-\mathcal{R}_0\|_F^2 = \mathrm{Tr}(P_0) + \mathrm{Tr}(P_2(I - \Upsilon))$, matching one conjugate Bogoliubov pair in the horizon kernel ($\mathrm{Tr}(P_0) = 8$) plus $0.34$ in $P_2$ ($\sqrt{8.34} = 2.888$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Apples-to-apples $3\times 3$ Cartesian quadrupole invariants comparing subshell-projected ($c_{nlj}$) and exact Full-HO ($r^2 Y_{2\mu}$, \texttt{full\_quadrupole\_tensor.jl}) operators across $A=64\text{--}72$. Because $0g_{9/2}$ is the unique positive-parity orbital in $fp + 0g_{9/2}$, the subshell-projected $c_{nlj}$ tensor is already $100\%$ exact on the $0g_{9/2}$ intruder sector; the omitted negative-parity $fp$ inter-subshell $r^2 Y_{2\mu}$ couplings are strictly $1p_{3/2}\leftrightarrow 1p_{1/2}$, $1p\leftrightarrow 0f$ ($1p_{3/2}, 1p_{1/2}\leftrightarrow 0f_{5/2}$ and $0f_{7/2}\leftrightarrow 1p_{3/2}$), and $0f_{7/2}\leftrightarrow 0f_{5/2}$.}
+\label{tab:quadrupole_full_vs_intra}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcrrrc@{}}
+\toprule
+Nucleus / Core & State / Seed & $Q_{\mathrm{intra}}$ & $\gamma_{\mathrm{intra}}$ ($^\circ$) & $Q_{\mathrm{full}}$ & $\gamma_{\mathrm{full}}$ ($^\circ$) & Full-HO Eigenvalues $(\lambda_1, \lambda_2, \lambda_3)$ \\
+\midrule
+$^{64}\mathrm{Ge} / {}^{56}\mathrm{Ni}$ & Static g.s.\ ($0g_{9/2}^0$) & $10.4434$ & $32.85$ & $24.7457$ & $19.72$ & $(23.295, -4.417, -18.878)$ \\
+$^{64}\mathrm{Ge} / {}^{40}\mathrm{Ca}$ & Core-broken ($h=1.538$) & $5.3240$ & $60.00$ & $30.1729$ & $60.00$ & $(15.086, 15.086, -30.173)$ \\
+$^{68}\mathrm{Se} / {}^{56}\mathrm{Ni}$ & Single min.\ ($0g_{9/2}^4$) & $29.3079$ & $47.80$ & $39.3262$ & $34.53$ & $(32.399, 3.105, -35.504)$ \\
+$^{68}\mathrm{Se} / {}^{40}\mathrm{Ca}$ & Spherical g.s. & $0.0000$ & $0.00$ & $0.0000$ & $0.00$ & $(0.000, 0.000, 0.000)$ \\
+$^{68}\mathrm{Se} / {}^{40}\mathrm{Ca}$ & Coexisting oblate & $15.5473$ & $60.00$ & $39.3111$ & $60.00$ & $(19.656, 19.656, -39.311)$ \\
+$^{70}\mathrm{Se} / {}^{56}\mathrm{Ni}$ & Oblate-triax.\ ($2p$ min.\ 1) & $30.4428$ & $49.45$ & $40.7057$ & $39.62$ & $(31.355, 6.802, -38.158)$ \\
+$^{70}\mathrm{Se} / {}^{56}\mathrm{Ni}$ & Pure oblate ($2p$ min.\ 2) & $29.2765$ & $60.00$ & $40.2733$ & $60.00$ & $(20.137, 20.137, -40.273)$ \\
+$^{72}\mathrm{Kr} / {}^{56}\mathrm{Ni}$ & Oblate g.s.\ ($0g_{9/2}^4$) & $29.0596$ & $60.00$ & $45.4770$ & $60.00$ & $(22.738, 22.738, -45.477)$ \\
+$^{72}\mathrm{Kr} / {}^{56}\mathrm{Ni}$ & Paired min.\ ($0g_{9/2}^6$) & $30.6881$ & $34.46$ & $42.4080$ & $23.97$ & $(38.750, -4.454, -34.296)$ \\
+$^{72}\mathrm{Kr} / {}^{40}\mathrm{Ca}$ & \texttt{default\_pbreak} & $2.5298$ & $60.00$ & $4.2022$ & $60.00$ & $(2.101, 2.101, -4.202)$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_bruhat_horizon_and_phase.pdf}
+  \caption{(a)~Kato Thouless/Bruhat horizon invariant $\lambda_{\min}(\Upsilon(\omega))$ across $^{68}\mathrm{Se}$ and $^{72}\mathrm{Kr}$ cranking trajectories alongside the $^{80}\mathrm{Br}$ principal-axis chiral-twin parameter $\max_k\lambda_{\min}(\Upsilon_{\chi_k})$ dropping from $0.8741$ ($\omega=0$) to $0.00738$ ($\hbar\omega=0.40$\,MeV) and $0.00528$ ($\hbar\omega=0.80$\,MeV). (b)~Full-HO ($r^2 Y_{2\mu}$) $(Q_{\mathrm{full}}, \gamma_{\mathrm{full}})$ trajectories across $N=Z$ ($^{64}\mathrm{Ge}\to {}^{68}\mathrm{Se}\to {}^{72}\mathrm{Kr}$) and $T_z=+1,+2$ neighbors ($^{64}\mathrm{Zn}$, $^{66,68}\mathrm{Ge}$, $^{70}\mathrm{Se}$) in the $^{56}\mathrm{Ni}$-core space.}
+  \label{fig:bruhat_phase}
+\end{figure}
+
+\paragraph{Exact $\mathbb{Z}_M\times\mathbb{Z}_M$ PNP Sum Rules, Pure $pn$-Pair Condensate, \& PAV Non-Variationality.}
+For the paired triaxial $^{72}\mathrm{Kr}$ minimum ($^{56}\mathrm{Ni}$ core, $\|\Delta\|_F=3.2310$\,MeV), where $E_{\mathrm{PNP}} = -65.30866$\,MeV sits $+0.84867$\,MeV above $E_{\mathrm{HFB}} = -66.15733$\,MeV, evaluating the full 2D Fourier particle-number distribution (\texttt{diagnose\_\allowbreak triaxial\_\allowbreak and\_\allowbreak pnp.jl}) confirms identical convergence at $M=16$ and $M=32$ quadrature nodes for both the total norm $\sum_{Z',N'} P(Z',N') = 1.0000000000$ and the energy sum $\sum_{Z',N'} P(Z',N') E(Z',N') = -66.157332$\,MeV ($|\Delta| = 7.39\times 10^{-10}$ vs.\ $E_{\mathrm{HFB}}$), $N_p = N_n = 8.0000$, and $\mathrm{Var}(N_{p,n}) = 0.0000$ (with $^{72}\mathrm{Kr}/^{40}\mathrm{Ca}$ likewise obeying $\sum P = 1.0000000000$ and $|\sum P E - E_{\mathrm{HFB}}| = 3.41\times 10^{-13}$ at $M=16$ and $1.48\times 10^{-12}$ at $M=32$). Remarkably, $99.8425\%$ of the $^{56}\mathrm{Ni}$-core state norm sits exclusively along the $Z'=N'$ proton--neutron pairing diagonal---$P(8,8)=0.379055$ ($-65.30866$\,MeV), $P(9,9)=0.249541$ ($-77.26172$\,MeV), $P(7,7)=0.248494$ ($-55.06497$\,MeV), $P(10,10)=0.060652$ ($-91.12980$\,MeV), and $P(6,6)=0.060683$ ($-46.42253$\,MeV), including $49.80\%$ odd--odd $(7,7)+(9,9)$ weight inaccessible to factorized $pp+nn$ HFB---demonstrating spontaneous condensation into a pure coupled $pn$-pair condensate on $\mathrm{SO}(2N)/\mathrm{U}(N)$. Moreover, the strictly concave energy curvature along this diagonal ($E(9,9) + E(7,7) - 2E(8,8) = -1.709\text{\,MeV} < 0$) establishes via Jensen's inequality why $E_{\mathrm{PAV}}(8,8) > E_{\mathrm{HFB}}$ under Projection After Variation rather than quadrature or phase defects.
+
+\paragraph{Dual-Core ($^{56}\mathrm{Ni}$ and $^{40}\mathrm{Ca}$) Shape Coexistence in $^{68}\mathrm{Se}$, $^{72}\mathrm{Kr}$ \& Odd--Odd $^{80}\mathrm{Br}$ 3D-TAC.}
+Extending the $N=Z$ \emph{rp}-process waiting-point survey across both cores with \texttt{nz\_\allowbreak shape\_\allowbreak coexistence\_\allowbreak sweep.jl} (Table~\ref{tab:nz_dual_core}) and benchmarking odd--odd $^{80}\mathrm{Br}$ ($Z=35, N=45$; $Z_{\mathrm{val}}=7, N_{\mathrm{val}}=17$, $\pi g_{9/2}(1/2)\otimes\nu g_{9/2}(9/2)$ near $\nu g_{9/2}[413]7/2^+$) with \texttt{br80\_\allowbreak 3d\_\allowbreak tac\_\allowbreak chiral.jl} (Table~\ref{tab:br80_3dtac}) yields directly verified benchmarks across $\mathrm{O}(2N)/\mathrm{U}(N)$:
+\begin{itemize}
+  \item \emph{$^{68}\mathrm{Se}$ ($Z=N=34$, dual $N=Z=34$ oblate/prolate deformed gaps):} On the $^{56}\mathrm{Ni}$ core (\texttt{SO(88)/U(44)}, $P_{f_{7/2}}=0$), static oblate ($Q_{20,\mathrm{diag}}=-28.646$) and prolate ($+19.686$) seeds converge to the same $E_{\mathrm{HFB}}=E_{\mathrm{PNP}}=-47.55932$\,MeV ($\langle n(0g_{9/2})\rangle=4.0000$, Shell Peirce $0.0000/\allowbreak 2.8284/\allowbreak 2.0000$ for $f_{7/2}/\allowbreak fp/\allowbreak g_{9/2}$), cranking smoothly to $\langle J_x\rangle=18.1467\,\hbar$ ($E'=-55.17005$\,MeV) at $\hbar\omega=0.80$\,MeV. On the $^{40}\mathrm{Ca}$ core (\texttt{SO(120)/U(60)}, $14p+14n$), a spherical ground state ($E_{\mathrm{HFB}}=E_{\mathrm{PNP}}=-513.37977$\,MeV, $h_{\mathrm{tot}}=0.0000$) coexists with an oblate minimum ($Q_{20,\mathrm{diag}}=-15.547$, $E_{\mathrm{HFB}}=-513.11678$\,MeV, $h_p+h_n = 0.7322 + 0.7549 = 1.4871$, Shell Peirce $f_{7/2}\text{-}fp = 1.0802$), while cranking the \texttt{yrast\_\allowbreak prolate\_\allowbreak pbreak} branch activates dynamic $pn$ pairing at $\hbar\omega=0.60$\,MeV ($\|\Delta\|_F=2.2839$\,MeV, $\Delta_{pn}=1.6149$, $E_{\mathrm{HFB}}=-512.88022$\,MeV to $E_{\mathrm{PNP}}=-513.24797$\,MeV, $\langle J_x\rangle=0.8728\,\hbar$) before merging onto the core-broken branch ($h_{\mathrm{tot}}=1.5077$, $\langle J_x\rangle=5.7154\,\hbar$) at $\hbar\omega=0.80$\,MeV.
+  \item \emph{$^{72}\mathrm{Kr}$ ($Z=N=36$, $0^+_2$ shape isomer at $671$\,keV):} On $^{56}\mathrm{Ni}$ ($8p+8n$), the oblate ground state ($Q_{20,\mathrm{diag}}=-29.060$, $E_{\mathrm{HFB}}=-69.26251$\,MeV, $\langle n(0g_{9/2})\rangle=4.0000$) coexists with a paired prolate $0g_{9/2}^6$ minimum ($Q_{20,\mathrm{diag}}=+25.287$, $E_{\mathrm{HFB}}=-66.15733\to E_{\mathrm{PNP}}=-65.30866$\,MeV, $\|\Delta\|_F=3.2310$\,MeV, $\Delta_{pn}=2.2847$, Shell Peirce $3.0004/2.2366$ in $fp/g_{9/2}$), whose Routhian crosses below the oblate branch between $\hbar\omega=0.40$ and $0.60$\,MeV ($-71.50305$ vs.\ $-71.24665$\,MeV at $0.60$\,MeV, $\langle J_x\rangle=18.4127\,\hbar$; $-75.69873$ vs.\ $-72.84998$\,MeV at $0.80$\,MeV, $\langle J_x\rangle=22.3217\,\hbar$). On $^{40}\mathrm{Ca}$ ($16p+16n$), the ground state is statically paired ($E_{\mathrm{HFB}}=-601.37736\to E_{\mathrm{PNP}}=-601.26208$\,MeV, $\|\Delta\|_F=3.5630$\,MeV, $\Delta_{pn}=2.5194$, $h_{\mathrm{tot}}=0.0114$, $f_{7/2}\text{-}fp=0.0856$) above a coexisting branch ($-601.36114\to -601.23419$\,MeV, $\|\Delta\|_F=3.2836$\,MeV, $h_{\mathrm{tot}}=0.0136$), quenching pairing at $\hbar\omega=0.60$\,MeV ($\langle J_x\rangle=8.0000\,\hbar$, $h_{\mathrm{tot}}=0.0215$, $f_{7/2}\text{-}fp=0.1465$).
+  \item \emph{$^{80}\mathrm{Br}$ 3D-TAC Chiral Vibration \& Regression:} In \texttt{br80\_\allowbreak 3d\_\allowbreak tac\_\allowbreak chiral.jl}, the $44\times 44$ $\mathfrak{su}(2)$ generators satisfy $\|[J_x,J_y]-iJ_z\|_F=6.312\times 10^{-15}$ and $\|[J_y,J_z]-iJ_x\|_F=\|[J_z,J_x]-iJ_y\|_F=1.439\times 10^{-15}$ (gradient FD check $1.378\times 10^{-10}$), and complex HFB reproduces real \texttt{solve\_\allowbreak hfb\_\allowbreak grassmann} on $^{64}\mathrm{Ge}$ at $\hbar\omega_x=0.00$\,MeV ($|\Delta E_{\mathrm{HFB}}|=9.41\times 10^{-13}$, $|\Delta\langle J_x\rangle|=1.08\times 10^{-16}$) and $0.40$\,MeV ($|\Delta E_{\mathrm{HFB}}|=5.36\times 10^{-13}$, $|\Delta\langle J_x\rangle|=2.70\times 10^{-13}$). For odd--odd $^{80}\mathrm{Br}$, 3D-TAC beats planar cranking across all $\hbar\omega=0.20\text{--}0.80$\,MeV (peaking at $\chi_{\mathrm{hand}}=\pm 0.203501$ and $\Delta E'=-0.72440$\,MeV at $\hbar\omega=0.40$\,MeV, $(\vartheta,\varphi)=(50^\circ,50^\circ)$) with exact mirror symmetry $|\chi_+ + \chi_-|=0.00\times 10^0$ and $|E_{\mathrm{HFB}}(+)-E_{\mathrm{HFB}}(-)|=0.00\times 10^0$, coupling the two \emph{twin-wave sectors} ($B \neq 0$ in $\Phi(\mathcal{R})$, $\lambda_{\min}(\Upsilon_\chi) = 1 - 4\sigma_{\max}(B)^2$) while keeping $H'(\boldsymbol{\omega})$ strictly Hermitian.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Dual-core ($^{56}\mathrm{Ni}$ and $^{40}\mathrm{Ca}$) $^{68}\mathrm{Se}$ and $^{72}\mathrm{Kr}$ shape-coexistence, cranking, and $1f_{7/2}$ core-breaking benchmarks (\texttt{nz\_shape\_coexistence\_sweep.jl}, $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ PNP).}
+\label{tab:nz_dual_core}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrl@{}}
+\toprule
+Nucleus / Core & Branch ($\hbar\omega$ [MeV]) & $E_{\mathrm{HFB}}$ (MeV) & $E_{\mathrm{PNP}}$ (MeV) & $\|\Delta\|_F$ ($\Delta_{pn}$) & $h_p+h_n$ & $\langle n(0g_{9/2})\rangle$ & $\langle J_x\rangle$ ($\hbar$) & Shell Peirce ($f_{7/2}/fp/g_{9/2}/f_{7/2}\text{-}fp$) \\
+\midrule
+$^{68}\mathrm{Se} / {}^{56}\mathrm{Ni}$ & Static obl./prol.\ ($0.00$) & $-47.55932$ & $-47.55932$ & $0.0000$ ($0.0000$) & $0.0000$ & $4.0000$ & $0.0000$ & $0.0000/2.8284/2.0000/0.0000$ \\
+$^{68}\mathrm{Se} / {}^{56}\mathrm{Ni}$ & \texttt{yrast\_prolate} ($0.80$) & $-40.65271$ & $-40.65271$ & $0.0000$ ($0.0000$) & $0.0000$ & $4.0000$ & $18.1467$ & $0.0000/2.8284/2.0000/0.0000$ \\
+$^{68}\mathrm{Se} / {}^{40}\mathrm{Ca}$ & Static spherical ($0.00$) & $-513.37977$ & $-513.37977$ & $0.0000$ ($0.0000$) & $0.0000$ & $0.0000$ & $0.0000$ & $4.0000/3.4641/0.0000/0.0000$ \\
+$^{68}\mathrm{Se} / {}^{40}\mathrm{Ca}$ & Coexist.\ oblate ($0.00$) & $-513.11678$ & $-513.11678$ & $0.0000$ ($0.0000$) & $1.4871$ & $0.0000$ & $0.0000$ & $3.6532/3.5100/0.0000/1.0802$ \\
+$^{68}\mathrm{Se} / {}^{40}\mathrm{Ca}$ & \texttt{yrast\_prolate} ($0.60$) & $-512.88022$ & $-513.24797$ & $2.2839$ ($1.6149$) & $0.0008$ & $0.0000$ & $0.8728$ & $3.9998/3.3913/0.0000/0.0273$ \\
+$^{72}\mathrm{Kr} / {}^{56}\mathrm{Ni}$ & Oblate g.s.\ ($0.00$) & $-69.26251$ & $-69.26251$ & $0.0000$ ($0.0000$) & $0.0000$ & $4.0000$ & $0.0000$ & $0.0000/3.4641/2.0000/0.0000$ \\
+$^{72}\mathrm{Kr} / {}^{56}\mathrm{Ni}$ & Paired prolate ($0.00$) & $-66.15733$ & $-65.30866$ & $3.2310$ ($2.2847$) & $0.0000$ & $6.0000$ & $0.0000$ & $0.0000/3.0004/2.2366/0.0000$ \\
+$^{72}\mathrm{Kr} / {}^{56}\mathrm{Ni}$ & \texttt{coexist\_prolate} ($0.60$) & $-60.45542$ & $-60.35820$ & $1.0414$ ($0.7364$) & $0.0000$ & $6.0048$ & $18.4127$ & $0.0000/3.1119/2.4480/0.0000$ \\
+$^{72}\mathrm{Kr} / {}^{40}\mathrm{Ca}$ & Paired g.s.\ ($0.00$) & $-601.37736$ & $-601.26208$ & $3.5630$ ($2.5194$) & $0.0114$ & $0.0001$ & $6.1550$ & $3.9971/3.8732/0.0000/0.0856$ \\
+$^{72}\mathrm{Kr} / {}^{40}\mathrm{Ca}$ & Cranked ($0.60$) & $-601.23520$ & $-601.23520$ & $0.0000$ ($0.0000$) & $0.0215$ & $0.0000$ & $8.0000$ & $3.9946/4.0000/0.0000/0.1465$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Odd--odd $^{80}\mathrm{Br}$ ($\pi g_{9/2}(1/2)\otimes\nu g_{9/2}(9/2)$, $^{56}\mathrm{Ni}$ core, $N=44$) 3D-TAC sweep (\texttt{br80\_3d\_tac\_chiral.jl}) showing lower 3D Routhians $E'$ than planar cranking across $\hbar\omega=0.20\text{--}0.80$\,MeV and exact $|\chi_+ + \chi_-| = 0.00\times 10^0$ mirror degeneracy under $\chi = \mathcal{T}\mathcal{R}_2(\pi)$.}
+\label{tab:br80_3dtac}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrrrrrr@{}}
+\toprule
+$\hbar\omega$ & Planar $E'$ & 3D-TAC $E'$ & $(\vartheta^\circ, \varphi^\circ)$ & $E_{\mathrm{HFB}}$ & $|\mathbf{J}|$ & $|\mathbf{J}_{\pi,g_{9/2}}|$ & $|\mathbf{J}_{\nu,g_{9/2}}|$ & $|\mathbf{J}_{fp}|$ & $\chi_{\mathrm{hand}}(\pm)$ & $|\chi_+ + \chi_-|$ \\
+\midrule
+$0.00$ & $-85.96987$ & $-85.96921$ & $(55.0, 35.0)$ & $-85.96921$ & $2.681$ & $0.365$ & $2.874$ & $0.173$ & $\pm 0.000000$ & $0.00\times 10^0$ \\
+$0.20$ & $-87.01369$ & $-87.11380$ & $(55.0, 35.0)$ & $-85.61720$ & $7.931$ & $4.063$ & $4.539$ & $0.628$ & $\mp 0.082300$ & $0.00\times 10^0$ \\
+$0.30$ & $-87.75565$ & $-88.08425$ & $(50.0, 50.0)$ & $-84.77783$ & $11.645$ & $4.236$ & $7.981$ & $1.090$ & $\pm 0.092185$ & $0.00\times 10^0$ \\
+$0.35$ & $-88.14889$ & $-88.66102$ & $(50.0, 50.0)$ & $-84.46060$ & $12.502$ & $4.302$ & $8.494$ & $1.327$ & $\pm 0.157212$ & $0.00\times 10^0$ \\
+$0.40$ & $-88.55719$ & $-89.28158$ & $(50.0, 50.0)$ & $-84.15808$ & $13.217$ & $4.363$ & $8.802$ & $1.616$ & $\pm 0.203501$ & $0.00\times 10^0$ \\
+$0.50$ & $-89.42217$ & $-90.51652$ & $(60.0, 45.0)$ & $-83.54502$ & $14.871$ & $4.491$ & $9.935$ & $2.733$ & $\mp 0.000001$ & $0.00\times 10^0$ \\
+$0.60$ & $-90.37036$ & $-91.96217$ & $(60.0, 45.0)$ & $-82.81496$ & $15.824$ & $4.433$ & $9.826$ & $3.393$ & $\pm 0.126240$ & $0.00\times 10^0$ \\
+$0.80$ & $-94.71659$ & $-95.54827$ & $(60.0, 45.0)$ & $-81.10045$ & $18.144$ & $4.954$ & $9.897$ & $4.241$ & $\pm 0.158690$ & $0.00\times 10^0$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Doubled-Real Krein \& Pl\"ucker--Klein Bridge.}
+Through \texttt{krein\_\allowbreak real\_\allowbreak tensor\_\allowbreak bridge.jl}, complex Bogoliubov states $R = R_r + i R_i \in M_{2N}(\mathbb{C})$ embed via $\Phi(R) = \left(\begin{smallmatrix} R_r & -R_i \\ R_i & R_r \end{smallmatrix}\right)$ into real symmetric projectors on $M_{4N}(\mathbb{R})$ commuting with $J_C = \left(\begin{smallmatrix} 0 & -I \\ I & 0 \end{smallmatrix}\right)$. This places $N=60$ ($^{40}\mathrm{Ca}$ core) at $4N = 240$ and heavy-shell spaces $N \in [80, 120]$ at $4N \in [320, 480]$, directly exceeding the GB10 \texttt{256} \texttt{Ozaki2CRT.crt\_dgemm!} crossover ($N_{\min} = 256$). Because Ozaki-II CRT emulates IEEE-754 \texttt{FP64}, Nambu and Krein idempotency residuals ($\|R^2-R\|_F$ and $\|M_{4N}(R)^2-M_{4N}(R)\|_F$) sit at $\sim 10^{-14}\text{--}10^{-12}$, whereas $\sim 10^{-35}\text{--}10^{-31}$ residuals occur specifically on quadratic invariants such as the Pl\"ucker--Klein quadric $Q_K$ and Kato's $|\lambda_{\min}-\sigma_{\min}^2|$. Algebraically, \texttt{build\_krein\_frame(44, 44)} ($176\times 176$) separates the complex-linear Krein grading $\eta_{\mathrm{comm}} = \mathrm{diag}(\eta_0, \eta_0)$ (\texttt{eta\_lin} alias, $[J_C, \eta_{\mathrm{comm}}] = 0$) from the conjugate split-quaternion grading $\eta_{\mathrm{split}} = \mathrm{diag}(\eta_0, -\eta_0)$ (\texttt{eta\_conj} alias) with $\{J_C, \eta_{\mathrm{split}}\} = 0$, $K = J_C \eta_{\mathrm{split}}$, and $K^2 = +I$; at $\hbar\omega = 0.40$\,MeV on $^{80}\mathrm{Br}$, all 8 split-quaternion relations vanish to $0.00\times 10^0$ ($< 10^{-14}$), $\Phi(H)$ and $\Phi(R)$ commute with $J_C$ to $0.000\times 10^0$, \texttt{krein\_real\_gemm(H\_dr, R\_dr)} via \texttt{Ozaki2CRT.crt\_dgemm!} (\texttt{thresh=128}, \texttt{num\_moduli=16}) matches $\Phi(H R)$ to $1.169\times 10^{-14}$ ($8.263\times 10^{-15}$ after \texttt{from\_doubled\_real}), and the $88\times 88$ doubled-real trace reproduces $\frac{1}{2}\mathrm{Tr}(J_{y,\mathrm{dr}}\rho_{\mathrm{dr}}) = +10.1544872234 = \mathrm{Re}\,\mathrm{Tr}(J_y\rho)$ to $|\Delta| = 1.776\times 10^{-15}$. Restricting graph sections $X \mapsto p(X) = (1,\allowbreak \det X,\allowbreak X_{00},\allowbreak X_{01},\allowbreak X_{10},\allowbreak X_{11})$ to $2\times 2$ subspaces ($\mathrm{Gr}(2,4)$) realizes the Pl\"ucker--Klein quadric $Q_K(p(X)) = 0$ ($Q_X = 7.81\times 10^{-18}$, $Q_Y = 2.78\times 10^{-16}$, incidence $2.22\times 10^{-16}$ on $^{80}\mathrm{Br}$; $7.95\times 10^{-35}$ on $^{24}\mathrm{Mg}$ $\omega=0$), whereas full $N$-orbital nuclear Bogoliubov states obey higher-degree Pfaffian relations on $\mathrm{O}(2N)/\mathrm{U}(N)$.
+
+\paragraph{Doubly-Magic Core Tiling ($^{16}\mathrm{O}$, $^{56}\mathrm{Ni}$, $^{40}\mathrm{Ca}$) \& Epistemic Scope.}
+To test shell-independent universality across all three doubly-magic cores ($^{16}\mathrm{O}$ $sd$-shell $N=24$, $^{56}\mathrm{Ni}$ $fp+0g_{9/2}$ $N=44$, and $^{40}\mathrm{Ca}$ $fp+0g_{9/2}$ $N=60$) using our \emph{ab initio} chiral-EFT VS-IMSRG and shell-model \texttt{.snt} Hamiltonians (not nuclear DFT), \texttt{o16\_\allowbreak core\_\allowbreak benchmarks.jl} (\texttt{runs/o16\_\allowbreak benchmarks.jls}) and \texttt{doubly\_\allowbreak magic\_\allowbreak core\_\allowbreak peirce\_\allowbreak atlas.txt} benchmark $^{20}\mathrm{Ne}$ and cranked $^{24}\mathrm{Mg}$ above $^{16}\mathrm{O}$ (\texttt{Mg24\_\allowbreak O16core\_\allowbreak chiEFT.snt}, 158 TBMEs, $\hbar\omega_{\mathrm{HO}}=18$\,MeV, $e_{\max}=4$) alongside $^{64}\mathrm{Ge}$ above $^{56}\mathrm{Ni}$ and $^{40}\mathrm{Ca}$ (Table~\ref{tab:core_tiling}). On $^{16}\mathrm{O}$, the Full-HO cross-shell radial integral $\langle 0d|r^2/b^2|1s\rangle = -\sqrt{10} = -3.162277660168379$ (error $4.44\times 10^{-16}$) drives an Elliott $\mathrm{SU}(3)$ quadrupole boost of $3.10\times$ in the axial prolate $^{20}\mathrm{Ne}$ control ($\gamma=0.00^\circ$) and $2.77\text{--}2.90\times$ across cranked $^{24}\mathrm{Mg}$ ($\hbar\omega=0.00\text{--}0.50$\,MeV), where continuous-phase $\mathbb{Z}_{16}\times\mathbb{Z}_{16}$ Onishi PNP satisfies $|\sum P - 1|\le 4.9\times 10^{-15}$ and $|\sum PE - E_{\mathrm{HFB}}|\le 3.3\times 10^{-13}$\,MeV and Kato's Bruhat-horizon overlap decreases smoothly from $\lambda_{\min}(\Upsilon(0.00))=1.0000$ to $0.9849$ ($\sigma_{\min}=0.9924$, Kato identity error $8.33\times 10^{-15}$) at $0.25$\,MeV and $0.9358$ ($\sigma_{\min}=0.9674$, error $9.10\times 10^{-15}$) at $0.50$\,MeV. Meanwhile, $^{24}\mathrm{Mg}$ ($\omega=0$) preserves $M_{96}(\mathbb{R})$ Krein idempotency to $4.48\times 10^{-14}$ ($3.4\times 10^{-14}$ in \texttt{test\_\allowbreak magic\_\allowbreak core\_\allowbreak tiling.jl}) and Pl\"ucker--Klein quadric $Q_K = 7.95\times 10^{-35}$ ($9.6\times 10^{-35}$ baseline), while $^{64}\mathrm{Ge}$ exhibits exact Peirce core--valence sum rules ($\mathrm{tr}(C-C^2) = \|P_1 X Q_1\|_F^2 = \|g_{+1}\|_F^2$, error $\le 6.09\times 10^{-13}$) and monotonic Wegner/VS-IMSRG off-diagonal decay ($\|H_{\mathrm{od}}\|_F$: $18.448\to 0.080$\,MeV on $^{40}\mathrm{Ca}$; $6.897\to 2.007$\,MeV on $^{56}\mathrm{Ni}$). Explicitly, our chiral-EFT inputs use the VS-IMSRG(2) NN-only (\texttt{EM500 N3LO}) truncation and omit induced and genuine 3N forces, explaining the static $\omega=0$ pairing collapse ($\|\Delta\|_F \lesssim 10^{-7}$\,MeV) in $^{20}\mathrm{Ne}$, $^{24}\mathrm{Mg}$, and $^{40}\mathrm{Ca}$-core $^{64}\mathrm{Ge}$ while isolating the exact kinematic Peirce 5-grading, Full-HO quadrupole boost, and Krein/Kato algebraic invariants.
+
+\begin{table}[htbp]
+\centering
+\caption{Doubly-magic core tiling across $^{16}\mathrm{O}$ (\texttt{o16\_\allowbreak core\_\allowbreak benchmarks.jl}), $^{56}\mathrm{Ni}$, and $^{40}\mathrm{Ca}$ (\texttt{doubly\_\allowbreak magic\_\allowbreak core\_\allowbreak peirce\_\allowbreak atlas.txt}). For cranked $^{24}\mathrm{Mg}$ ($\hbar\omega=0.25, 0.50$\,MeV), $E_{\mathrm{Routh}}=-72.76527$ and $-73.26050$\,MeV ($\langle J_x\rangle=1.3228, 2.6358\,\hbar$). All chiral-EFT cores use VS-IMSRG(2) NN-only (\texttt{EM500 N3LO}) without 3N forces.}
+\label{tab:core_tiling}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrrl@{}}
+\toprule
+Nucleus / Core ($\hbar\omega$) & $E_{\mathrm{HFB}}=E_{\mathrm{PNP}}$ (MeV) & $Q_{\mathrm{intra}}$ ($\gamma_{\mathrm{intra}}$) & $Q_{\mathrm{full}}$ ($\gamma_{\mathrm{full}}$) & Boost & $\|R^2-R\|_F$ & $M_{4N}$ / Kato $\lambda_{\min}$ & Peirce / Quadratic Diagnostic \\
+\midrule
+$^{20}\mathrm{Ne} / {}^{16}\mathrm{O}$ ($0.00$) & $-27.49049$ & $4.8154$ ($0.00^\circ$) & $14.9201$ ($0.00^\circ$) & $3.10\times$ & $1.93\times 10^{-14}$ & $2.73\times 10^{-14}$ / $1.0000$ & $|\sum P-1|=4.44\times 10^{-15}$, $|\sum PE-E|=1.31\times 10^{-13}$ \\
+$^{24}\mathrm{Mg} / {}^{16}\mathrm{O}$ ($0.00$) & $-72.59986$ & $6.9077$ ($22.40^\circ$) & $19.1561$ ($15.95^\circ$) & $2.77\times$ & $3.17\times 10^{-14}$ & $4.48\times 10^{-14}$ / $1.0000$ & $Q_K=7.95\times 10^{-35}$ ($9.6\times 10^{-35}$ baseline) \\
+$^{24}\mathrm{Mg} / {}^{16}\mathrm{O}$ ($0.25$) & $-72.43458$ & $6.7804$ ($22.24^\circ$) & $19.0112$ ($16.18^\circ$) & $2.80\times$ & $9.71\times 10^{-13}$ & $1.37\times 10^{-12}$ / $0.9849$ & $\sigma_{\min}=0.9924$, Kato id.\ $8.33\times 10^{-15}$ \\
+$^{24}\mathrm{Mg} / {}^{16}\mathrm{O}$ ($0.50$) & $-71.94259$ & $6.3956$ ($21.73^\circ$) & $18.5750$ ($16.90^\circ$) & $2.90\times$ & $9.89\times 10^{-13}$ & $1.40\times 10^{-12}$ / $0.9358$ & $\sigma_{\min}=0.9674$, Kato id.\ $9.10\times 10^{-15}$ \\
+$^{64}\mathrm{Ge} / {}^{56}\mathrm{Ni}$ ($0.00$) & $-26.81982$ & $10.4434$ ($32.85^\circ$) & $24.7457$ ($19.72^\circ$) & $2.37\times$ & $1.99\times 10^{-13}$ & $\mathrm{tr}(C-C^2)=2.30877$ & $\|g_{+1}\|=1.51946$; $\|H_{\mathrm{od}}\|$: $6.897\to 2.007$\,MeV \\
+$^{64}\mathrm{Ge} / {}^{40}\mathrm{Ca}$ ($0.00$) & $-427.97447$ & $5.3240$ ($60.00^\circ$) & $30.1729$ ($60.00^\circ$) & $5.67\times$ & $2.41\times 10^{-13}$ & $\mathrm{tr}(C-C^2)=1.20832$ & $\|g_{+1}\|=1.09924$; $\|H_{\mathrm{od}}\|$: $18.448\to 0.080$\,MeV \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Technical Scope \& Model-Space Boundaries.}
+Four controls keep the cross-mass comparison physically consistent:
+\begin{enumerate}
+  \item \emph{Manifold Topology \& Symmetry Notation:} The universal fermionic Bogoliubov manifold is $\mathrm{O}(2N)/\mathrm{U}(N)$: even-parity vacua and total even-$A$ combined $p+n$ states (such as odd--odd $^{80}\mathrm{Br}$ with $\det W = (-1)(-1) = +1$) lie on the identity component $\mathrm{SO}(2N)/\mathrm{U}(N)$, whereas species-factorized odd-quasiparticle blocked states ($Z=35$ or $N=45$ separately, or $^{64}\mathrm{Ga}$ $\mathrm{O}^-(44)/\mathrm{U}(22)\times\mathrm{O}^-(44)/\mathrm{U}(22)$) lie in the disconnected odd component $\mathrm{O}^-(2N_\tau)/\mathrm{U}(N_\tau)$. In 3D Tilted-Axis Cranking, the broken discrete chiral symmetry is $\chi = \mathcal{T}\mathcal{R}_2(\pi)$ (time reversal combined with a $180^\circ$ rotation about the intermediate axis, or $\mathcal{T}\mathcal{S}_{13}$, never $\mathcal{C}\mathcal{T}$), and $^{80}\mathrm{Br}$ ($Z=35, N=45$, Fermi level near $\nu g_{9/2}[413]7/2^+$) lies in the chiral-vibration / soft-aplanar regime paired with Kato's Bruhat-horizon overlap $\lambda_{\min}(\Upsilon(\omega))$.
+  \item \emph{Spurious Center-of-Mass \& $1d_{5/2}$ Refinements:} Cross-shell $\Delta N_{\mathrm{osc}} = 1$ ($0f_{7/2} \leftrightarrow 0g_{9/2}$) CM mixing on the $^{40}\mathrm{Ca}$ core requires Lawson $\beta_{\mathrm{CM}} H_{\mathrm{CM}}$ control for parity-breaking states to isolate intrinsic octupole strength from $1^-$ spurious CM motion. Simultaneously, the dual $N=Z=34$ oblate/prolate deformed gaps in $^{68}\mathrm{Se}$ and the $0^+_2$ ($671$\,keV) shape isomer in $^{72}\mathrm{Kr}$ motivate including the $\Delta l = \Delta j = 2$ quasi-$\mathrm{SU}(3)$ quadrupole partner $1d_{5/2}$ as a quantitative prolate-stabilization refinement.
+  \item \emph{Interaction Consistency \& 3N Forces:} Shared frozen interactions (\texttt{Ge64\_Ni56core\_fpg92.snt} / \texttt{Ge64\_Ca40core\_chiEFT.snt}) serve as a consistent algorithmic and structural benchmark across $A=64\text{--}80$, distinct from $A$-dependent $\hbar\omega(A)$, ensemble-normal-ordered (ENO) + 3N (\texttt{.me3j.gz}) Hamiltonians, and consistently IMSRG-evolved $E2/E3/M1$ operators; notably, NN-only chiral EFT ($^{40}\mathrm{Ca}$-core \texttt{EM500 N3LO}) exhibits static pairing collapse ($\|\Delta\|_F = 0$ at $\omega = 0$) in $^{64}\mathrm{Ge}$.
+  \item \emph{Heavy-Mass Multi-Reference GCM Bridge ($A \gtrsim 100$):} Beyond 4-QN DMRG ($A \lesssim 80$), heavy octupole and chiral nuclei ($^{134}\mathrm{Pr}$, $^{144}\mathrm{Ba}$, $^{224}\mathrm{Ra}$) require $e_{\max} \ge 6$ Multi-Reference GCM, where doubled-real $4N\times 4N$ projectors ($4N = 240$ at $N=60$; $4N \in [320, 480]$ for $N \in [80, 120]$) exceed the GB10 \texttt{256} CRT crossover and Kato's Bruhat-horizon diagnostic $\lambda_{\min}(\Upsilon) = \lambda_{\min}((R_0 + R - I)^2) = \sigma_{\min}(W_0^\dagger W)^2 \to 0$ (distinct from the bosonic Krein ball horizon $\lambda_{\min}(I - X^\dagger X) \to 0$) directly detects singular overlaps / Onishi sign flips.
+\end{enumerate}
+
+\paragraph{Experimental Relevance (AGATA@LNL $^{64}\mathrm{Ge}$ LOI) \& Odd--Odd / Chiral Extensions.}
+Our $^{64}\mathrm{Ge}$ predictions bear directly on the planned AGATA+EUCLIDES+SAURON+Plunger RDDS lifetime and polarization measurement of the $3^-_1$ ($2970$\,keV) state (targeting the $20\text{--}110$\,ps window via the $2068$\,keV $E1+M2$ and $2970$\,keV $E3$ branches). Specifically, our \texttt{KSHELL} prediction $B(E3; 3^-_1 \to 0^+_1) = 2267.6\,e^2\mathrm{fm}^6$ ($9.32$\,W.u., $\tau = 18.05$\,ps; an $E3$ theoretical prediction, not $E2$ and not yet measured) agrees within $3.7\%$ with the proposal's $4\times$-rescaled $9$\,W.u.\ ($2187\,e^2\mathrm{fm}^6$) target, while our coupled framework directly provides the two structural mechanisms omitted by axial Gogny D1S SCCM ($2.26$\,W.u., $74.28$\,ps): genuine 3D triaxiality ($\gamma_{\mathrm{full}} = 19.72^\circ$, $5.67\times$ $0f_{7/2}$ core-breaking quadrupole boost on $^{40}\mathrm{Ca}$) and explicit $Z'=N'$ $pn$-pair correlations witnessed by 4-QN DMRG mutual information. Complementing this, exact HO $r^3 Y_{3\mu}$ particle--hole doorway diagonalization in the bare \texttt{JUN45} interaction splits the proton ($3.780$\,MeV) and neutron ($3.586$\,MeV) octupole modes via attractive $V_{pn}=-0.747$\,MeV coupling down to a symmetric $(p+n)$ doorway at $E_- = 2.930$\,MeV ($9.58$\,W.u.\ bare, $40.99$\,W.u.\ effective capacity). Extending the same $^{56}\mathrm{Ni}$-core HFB+PNP solver across co-populated $^{72}\mathrm{Kr}^*$ exit channels (\texttt{ge\_chain\_tz\_loisupport.jl}, \texttt{kr72\_exit\_channels\_support.jl}, $|\sum PE - E_{\mathrm{HFB}}|\le 3.6\times 10^{-13}$\,MeV, Fig.~\ref{fig:bruhat_phase}(b)) quantifies $T_z = 0 \to +1 \to +2$ $pn$-pairing quenching---from cranked $^{64}\mathrm{Ge}$ ($\|\Delta_{pn}\|_F = 2.01$\,MeV) and $^{66}\mathrm{As}$ ($1.62$\,MeV) to pure isovector pairing in $^{66}\mathrm{Ge}$ ($\gamma_{\mathrm{full}}=29.87^\circ$, $\langle n(0g_{9/2})\rangle=2.8018$, $\|\Delta_{pp}\|_F=3.05$\,MeV), $^{68}\mathrm{Ge}$ ($25.17^\circ$, $3.7243$, $2.97/4.22$\,MeV), and strictly axial $^{64}\mathrm{Zn}$ ($\gamma_{\mathrm{full}}=0.00^\circ$, $\|\Delta_{nn}\|_F=5.82$\,MeV)---and resolves triaxial/oblate coexistence ($\Delta E_{\mathrm{PNP}}=168$\,keV, $39.62^\circ$ vs.\ $60.00^\circ$) in $^{70}\mathrm{Se}$. In neighboring odd--odd nuclei on $^{56}\mathrm{Ni}$, \texttt{ga64\_odd\_odd\_benchmark.jl} ($^{64}\mathrm{Ga}$, $3p+5n$) exposes two distinct pairing sublattices: unconstrained \texttt{SO(88)/U(44)} collapses out of the odd--odd sector ($P(3,5) = 0.0000$, weight $0.7870$ across even--even $(2,6),(4,4),(2,4),(4,6)$) unless restricted to pure $pn$ steps ($\|\Delta_{pn}\|_F = 1.316$\,MeV, $P(3,5) = 0.5254$, $E_{\mathrm{PNP}} = -23.40174$\,MeV), whereas topologically pinned $\mathrm{O}^-(44)/\mathrm{U}(22)\times\mathrm{O}^-(44)/\mathrm{U}(22)$ preserves $P(3,5) = 0.6601$ ($E_{\mathrm{PNP}} = -23.81506$\,MeV, backed by \texttt{Cayley\allowbreak Geodesic\allowbreak Parity\allowbreak Protection.lean} and \texttt{Split\allowbreak Clifford\allowbreak Pin\allowbreak Parity.lean}). In $^{66}\mathrm{As}$ ($5p+5n$, \texttt{as66\_loisupport\_benchmark.jl}), promoting the odd $(p,n)$ pair from $1p_{3/2}$ to $0g_{9/2}$ lowers the state by $2.400$\,MeV ($-32.9823 \to -35.3826$\,MeV), locks triaxiality ($Q_{\mathrm{full}} = 32.275$, $\gamma_{\mathrm{full}} = 27.42^\circ$), and flips $\langle\mathbf{J}\rangle$ from the long axis $(0.00, 0.00, 2.74)$ onto the short axis $(7.90, 0.00, 0.00)$ (and $(10.24, 0.00, 0.00)$ at $\hbar\omega = 0.40$\,MeV), directly corroborating the LOI's $T=0$, $I=9$ axis-flip picture alongside a pure $\omega=0$ $pn$ condensate ($\|\Delta_{pn}\|_F = 1.62$\,MeV, $P(Z'=N') = 1.0000$). Finally, for 3D tilted-axis cranking, our $\mathrm{SO}(3)$-invariant principal-axis chiral-twin order parameter $\max_{k\in\{1,2,3\}}\lambda_{\min}(\Upsilon_{\chi_k})$---whose doubled-real form $(2A-1)^2 = 1 - 4 B^* B$ is formalized in \texttt{HalmosTwoProjectionBruhatHorizon.lean}---rescues a lab-frame tilt false positive ($\lambda_{\min}^{\mathrm{lab}} = 0.050589$) on rotated $^{64}\mathrm{Ge}/^{56}\mathrm{Ni}$ back to exact achirality ($1.000000000000$, $\lambda$-link residual $8.87\times 10^{-15}$), while live $^{80}\mathrm{Br}$ 3D-TAC runs drop $\max_k\lambda_{\min}(\Upsilon_{\chi_k})$ by $118\times$ from $0.874074$ ($\omega=0$) to $0.007379$ ($\hbar\omega=0.40$\,MeV, $121\times$ below the rotated planar control $0.893308$) and $0.005276$ ($\hbar\omega=0.80$\,MeV) with mirror residual $0.00$ (Fig.~\ref{fig:bruhat_phase}(a)).
+
+\paragraph{Relation to Prior Studies.}
+Across the $A\approx 64\text{--}80$ proton-rich structural island, our coupled framework unifies and extends four complementary research lineages: (1) for complex HFB + projection, our doubled-real $\mathrm{SO}(2N)/\mathrm{U}(N)$ solver and factorized odd--odd $\mathrm{O}^-(2N_\tau)/\mathrm{U}(N_\tau)\times\mathrm{O}^-(2N_\tau)/\mathrm{U}(N_\tau)$ topological separation extend the \textsc{Complex Vampir} lineage \cite{Petrovici1996,Petrovici2000} via exact Ozaki-II CRT tensor-core execution; (2) for singular Bogoliubov overlaps \cite{Thouless1960,Onishi1966,Robledo2009,Robledo2011,Bertsch2012}, Halmos's two-projection central Kato resolution $\Upsilon = (R_0 + R - I)^2$, the quantized Bruhat floor $\sqrt{\mathrm{Tr}(P_0)}$, and the $\mathrm{SO}(3)$-invariant 3-axis chiral-twin order parameter $\max_k \lambda_{\min}(\Upsilon_{\chi_k})$ lift Pfaffian-overlap diagnostics into a Lean~4 kernel-certified operator-algebraic spine; (3) for $T=0$ vs.\ $T=1$ proton--neutron pairing, our excited/cranked spontaneous $Z'=N'$ $pn$-pair condensates on $\mathrm{SO}(2N)/\mathrm{U}(N)$ clarify how ground-state $T=0$ suppression \cite{Satula1997,Goodman1999} gives way to collective isoscalar alignment \cite{Srivastava2017} within \emph{ab initio} chiral-EFT VS-IMSRG and \texttt{.snt} shell-model Hamiltonians (not nuclear DFT); and (4) for $0f_{7/2}$ and $1d_{5/2}$ quasi-$\mathrm{SU}(3)$ collectivity, our $^{40}\mathrm{Ca}$ core-breaking $5.67\times$ quadrupole boost versus the $^{72}\mathrm{Kr}$ $+3.11$\,MeV residual gap \cite{Zuker2015} synthesizes the $^{64}\mathrm{Ge}\text{--}^{72}\mathrm{Kr}$ triaxiality, shape-coexistence, and octupole-softness benchmarks \cite{Ennis1991,Yamagami2001,Kaneko2002,Farnea2003,Bender2006,Starosta2007,Hinohara2008}.
+
+\paragraph{SVD-Free GB10 Generalized Inverses, Axial NL3 Dirac--Walecka RHB, and Coupled $\mathrm{OSp}(120|24)$ Horizon Benchmarks.}
+Eliminating \texttt{SVD} in multi-reference GCM and generalized-inverse kernels preserves dense Tensor-Core throughput on GB10 (\texttt{ozaki2\_drazin\_pinv.jl}, \texttt{gb10\_\allowbreak moore\_\allowbreak penrose\_\allowbreak drazin\_\allowbreak ozaki2.jl}): hyperpower Newton--Schulz Moore--Penrose inversion reaches $1.88$\,TFLOPS ($4.80\times$ over \texttt{cuBLAS} \texttt{FP64} at $N=4096$, max Penrose residual $\sim 10^{-13}$), Cline--Campbell--Meyer Drazin reduction resolves non-normal index $k=1,2,3$ Jordan blocks ($1.22\times\text{--}2.26\times$, residuals $\le 1.08\times 10^{-14}$), and direct Schulz whitening (\texttt{amp\_\allowbreak gcm\_\allowbreak ca40\_\allowbreak ge64\_\allowbreak gb10.jl}) reproduces full $^{40}\mathrm{Ca}$-core $^{64}\mathrm{Ge}$ ($N=60$, $216{,}336$ TBMEs) 3D AMP ($E_x(2^+_1)=0.89239$\,MeV, $\Delta=1.14\times 10^{-13}$; $B(E2)=22.41$\,W.u., rel$\Delta=5.00\times 10^{-16}$) and 3-state octupole GCM ($B(E3)=10.46$\,W.u., rel$\Delta=7.66\times 10^{-13}$ std / $8.01\times 10^{-13}$ LOI; $E_x(3^-_1)=22.21418$\,MeV set by the bare NN-only $0f_{7/2}/1p_{3/2}\to 0g_{9/2}$ monopole gap vs.\ $2.104$\,MeV in empirical \texttt{JUN45}), scaling to $3.69$\,TFLOPS ($9.01\times$ speedup, rel.\ err.\ $1.38\times 10^{-14}$) at $2N_c=3072$. Across covariant relativistic DFT, our kinetically balanced cylindrical $(\Omega,\pi)$ NL3 solver (\texttt{dirac\_\allowbreak walecka\_\allowbreak axial\_\allowbreak rhb\_\allowbreak gb10.jl}) matches 1D radial NL3 on $^{16}\mathrm{O}$ ($-128.734$ vs.\ $-128.729$\,MeV) and $^{40}\mathrm{Ca}$ ($-341.748$ vs.\ $-341.709$\,MeV), resolves unconstrained oblate/prolate coexistence in $^{68}\mathrm{Se}$ ($-571.321$\,MeV at $\beta_2=-0.2597$ vs.\ $-570.741$\,MeV at $+0.2456$) and paired $^{72}\mathrm{Kr}$ ($-597.482$\,MeV, $\Delta_p/\Delta_n=0.416/0.354$\,MeV), and lifts directly onto the doubled-real Krein Grassmannian (\texttt{krein\_\allowbreak doubled\_\allowbreak relativistic\_\allowbreak rhb\_\allowbreak gb10.jl}, $\|R^2-R\|_F \le 7.54\times 10^{-13}$, $5.87\times$ Cayley step speedup at $4N=2048$). Coupling the $^{64}\mathrm{Ge}$ $2N=120$ HFB space to $2B=24$ $2^+/3^-$ Soloviev phonons in $\mathrm{OSp}(120|24)$ (\texttt{osp\_\allowbreak supergrassmannian\_\allowbreak berezinian\_\allowbreak gb10.jl}) preserves unipotent UL factorization to $1.54\times 10^{-16}$, bypasses the fermionic Bruhat singularity ($\sigma_{\min}(A)=6.12\times 10^{-17}$, regular $\sigma_{\min}(S_A)=5.21\times 10^{-2}$) via the super-Schur Berezinian, resolves the rank-119 super-Bruhat horizon in 18 GB10 iterations (Penrose $1.23\times 10^{-14}$, Drazin $7.69\times 10^{-15}$), and accelerates supermatrix Schur evaluation $5.63\times$ ($2.20$\,TFLOPS) at $(2N,2B)=(1024,512)$.
+
+\paragraph{Chiral NN+2n3n Monopole Shift, Heavy \& Octupole RHB, $\mathrm{OSp}(192|48)$ QPM, and Triaxial NL3+TMR.}
+Across the unified Lean 4.36.0 (\texttt{LEAN\_PASS=48/48}) and NVIDIA GB10 suite (\texttt{JULIA\_PASS=25/25}), enabling the NN+2n3n interaction on $^{64}\mathrm{Ge}$ (\texttt{amp\_\allowbreak gcm\_\allowbreak ca40\_\allowbreak ge64\_\allowbreak 2n3n\_\allowbreak gb10.jl}) shifts $E_x(3^-_1)$ from $22.21418$\,MeV (NN-only) down by $-9.40249$\,MeV to $12.81169$\,MeV ($|\Delta E_x|_{\mathrm{CRT}}=3.98\times 10^{-13}$\,MeV, $B(E3;3^-_1\to 0^+_1)=6.05$\,W.u.\ std / $9.53$\,W.u.\ LOI, max $|\Delta E_{\mathrm{crt}}|=2.70\times 10^{-13}$). In the cutoff-free anisotropic cylindrical NL3+TMR solver (\texttt{dirac\_\allowbreak walecka\_\allowbreak cylindrical\_\allowbreak tmr\_\allowbreak rhb\_\allowbreak gb10.jl}), spherical 2D limits reproduce 1D baselines on $^{120}\mathrm{Sn}$ ($E=-1019.806$\,MeV, $r_{\mathrm{ch}}=4.635$\,fm, $\Delta_n=1.218$\,MeV) and $^{208}\mathrm{Pb}$ ($E=-1641.337$\,MeV, $r_{\mathrm{ch}}=5.512$\,fm, $r_{\mathrm{skin}}=0.279$\,fm), while parity-projected $K=0$ AMP and live $\mathrm{OSp}(192|48)$ Soloviev QPM (\texttt{octupole\_\allowbreak rhb\_\allowbreak amp\_\allowbreak qpm\_\allowbreak gb10.jl}) on $^{144}\mathrm{Ba}_{\mathrm{oct}}$ ($\beta_2=+0.2423,\beta_3=+0.0704$) and $^{224}\mathrm{Ra}_{\mathrm{oct}}$ ($\beta_2=+0.1803,\beta_3=+0.1376$) yield $B(E2\uparrow;0^+\to 2^+)=343.89$\,W.u.\ [$B(E2\downarrow;2^+\to 0^+)=68.78$\,W.u.], $B(E3\uparrow;0^+\to 3^-)=30.62$\,W.u.\ [$B(E3\downarrow;3^-\to 0^+)=4.37$\,W.u.] ($^{144}\mathrm{Ba}$) and $B(E2\uparrow;0^+\to 2^+)=463.69$\,W.u.\ [$B(E2\downarrow;2^+\to 0^+)=92.74$\,W.u.], $B(E3\uparrow;0^+\to 3^-)=349.85$\,W.u.\ [$B(E3\downarrow;3^-\to 0^+)=49.98$\,W.u.] ($^{224}\mathrm{Ra}$, consistent with Gaffney et~al.\ upward/downward Coulomb-excitation strengths) with smooth horizon \texttt{Ber\_c0} sign reversal ($|\Delta\mathrm{Str}|\le 2.842\times 10^{-14}$, CRT horizon errors $\le 2.307\times 10^{-16}$). Finally, the full 3D triaxial Cartesian NL3+$1\mathrm{D}\times 1\mathrm{D}\times 1\mathrm{D}$ TMR solver (\texttt{dirac\_\allowbreak walecka\_\allowbreak triaxial\_\allowbreak nl3\_\allowbreak tmr\_\allowbreak gb10.jl}) validates $^{16}\mathrm{O}$ ($-127.620$\,MeV, $r_{\mathrm{ch}}=2.711$\,fm, $D_{2h}$ leak $=0.0$), locates the triaxial $^{64}\mathrm{Ge}$ minimum at $\gamma=25.9^\circ$ ($\beta_2=0.2542$, $-532.833$\,MeV, below $-531.535$\,MeV prolate and $-530.900$\,MeV oblate), preserves the Klein--Pl\"ucker quadric to $8.674\times 10^{-19}$, and achieves $2.932\times 10^{-16}$ GB10 CRT error on the converged $N_{\mathrm{sh}}=7$ ($\dim=120$) $D_{2h}$ Dirac block.
+
+% =========================================================================
+\paragraph{Dual Filtered-Diagram Lean~4 Closure, Dual-Number FAM/Haydock/FEAST, and Finite-$T$ KMS Hot RHB.}
+Extending the cross-repository verification to \texttt{LEAN\_PASS=57/57} (\texttt{QUEUED\_BUILD=0}, \texttt{DUP\_COUNT=0}) and \texttt{JULIA\_PASS=40/40}, three dual filtered-diagram owner modules---\texttt{DrazinFittingLawvereSchulzBridge} (779 lines; GPU \texttt{N=256} Fitting-core Drazin \texttt{rel\_err} $1.09\times 10^{-13}$, retraction recovery $4.15\times 10^{-15}$), \texttt{OzakiCantorProfinitePeirceBridge} (1607 lines; \texttt{gb10Moduli15/16} $\widehat{\mathbb{Z}}$ Peirce splits, $\kappa=10^8$ GEMM \texttt{rel\_err} $7.84\times 10^{-17}$), and \texttt{CuntzO2SplitClifford55CARTower} (1817 lines; $\mathrm{Cl}(4,4)\widehat{\otimes}\mathrm{Cl}(1,1)\cong\mathrm{Cl}(5,5)$ Bott step, $\mathrm{Sym}^2(\mathbf{16}_+)=\mathbf{10}_v\oplus\mathbf{126}_{5+}$, $0.0$ CRT error)---close the algebraic core. On GB10, exact dual-number ($\varepsilon^2=0$) NL3 FAM, Lanczos--Haydock ($k=280$), and 16-pt Cauchy--FEAST PDR ($[5.0,9.8]$\,MeV) (\texttt{dirac\_\allowbreak walecka\_\allowbreak fam\_\allowbreak contour\_\allowbreak haydock\_\allowbreak gb10.jl}, formalized in \texttt{DualFAMContourCayleyBridge}) match full spectral solves across $^{208}\mathrm{Pb}$ ($\sigma$-rearrangement residual $1.07\times 10^{-14}$, $\alpha_D=19.9169$\,fm$^3$, $14/14$ PDR modes to $3.20\times 10^{-14}$\,MeV) and $^{120}\mathrm{Sn}$ ($8.88\times 10^{-15}$, $\alpha_D=8.9668$\,fm$^3$, $6/6$ PDR modes to $2.66\times 10^{-14}$\,MeV). Simultaneously, Para-K\"ahler Dikin-DIIS SCF and finite-$T$ KMS hot RHB/dipole response (\texttt{dirac\_\allowbreak walecka\_\allowbreak dikin\_\allowbreak kms\_\allowbreak hot\_\allowbreak rhb\_\allowbreak gb10.jl}, formalized in \texttt{GdrPdrDickeSuperradianceBridge}) accelerate NL3+TMR SCF by $3.09\times$ ($^{16}\mathrm{O}$) and $3.87\times$ ($^{208}\mathrm{Pb}$), verify $^{120}\mathrm{Sn}$ pairing collapse ($\Delta_n = 1.057\to 0.000$\,MeV across $T=0\to 0.80$\,MeV) and $\partial F/\partial T = -S(T)$ to $1.75\times 10^{-5}$, and resolve thermally unblocked low-energy $B(E1;<9.8\,\mathrm{MeV})$ rising from $0.524$ ($T=0$) to $1.218\,e^2\mathrm{fm}^2$ ($T=0.60$\,MeV).
+
+\paragraph{First-Principles $^{64}\mathrm{Ge}$ AGATA+EUCLIDES+NEDA+Plunger Predictions.}
+Using the verified $^{40}\mathrm{Ca}$-core 3D AMP+GCM strengths (\texttt{ge64\_\allowbreak agata\_\allowbreak proposal\_\allowbreak observables\_\allowbreak gb10.jl}, \texttt{agata\_\allowbreak plunger\_\allowbreak ge64\_\allowbreak predictions\_\allowbreak gb10.jl}) without external $^{114}\mathrm{Xe}$ rescaling, Table~\ref{tab:agata_ge64} summarizes the predicted $3^-_1$, $2^+_1$, $2^+_2$, and $4^+_1$ lifetimes at the experimental $\gamma$-ray energies ($2.970$, $2.068$, $0.902$, $1.579$, $0.677$, $1.151$\,MeV; $b_{E3}=5/105$, $v/c=4.07\%$). Direct \texttt{pf}+$0g_{9/2}$ spherical-tensor evaluation ($b=2.0115$\,fm, $q_s=0.70$, $B_W(M2)=26.402\,\mu_N^2\mathrm{fm}^2$) yields $B_{\mathrm{IV}}^{\mathrm{sp}}(M2; 0g_{9/2}\to 0f_{5/2}) = 72.577\,\mu_N^2\mathrm{fm}^2$ ($2.749$\,W.u.) and $B_{\mathrm{IV}}^{\mathrm{sp}}(M2; 0g_{9/2}\to 0f_{7/2}) = 106.354\,\mu_N^2\mathrm{fm}^2$ ($4.028$\,W.u.), while GDR low-energy fragmentation ($f_{\mathrm{low}}=10^{-4}$) combined with $N=Z$ Coulomb isospin mixing $\alpha_{T=1}^2 \in [1.5, 6.0]\times 10^{-3}$ places the $2068$\,keV $3^-_1\to 2^+_1$ $M2$ fraction at $92.4\%\text{--}92.7\%$ ($|\delta(M2/E1)| = 3.488\text{--}3.574$, matching Farnea's $93\%\,M2$ on $5^-\to 4^+$) and branching $I_{2068}:I_{2970}$ up to $18.96:1$ (\texttt{std}). For the planned $^{40}\mathrm{Ca}(^{32}\mathrm{S}, 2\alpha)^{64}\mathrm{Ge}$ reaction at $3$\,pnA on $1$\,mg/cm$^2$ ($\mathcal{L}=2.8190\times 10^{29}$\,cm$^{-2}$s$^{-1}$), the quoted $180$\,pps rate corresponds to $\sigma = 0.7$\,mb (not $0.7\,\mu$b, which gives $0.197$\,pps) alongside $640(70)\,\mu$b ($180.4$\,pps).
+
+\begin{table}[htbp]
+\centering
+\caption{Predicted $^{64}\mathrm{Ge}$ ($N=Z=32$) RDDS plunger lifetimes and transition strengths across axial Gogny D1S SCCM, $\mathrm{OSp}(176|24)$ Soloviev QPM, and $^{40}\mathrm{Ca}$-core 3D AMP+GCM.}
+\label{tab:agata_ge64}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model / Charge Set & $B(E3)$ [W.u.] & $B(E3)$ [$e^2\mathrm{fm}^6$] & $\tau_{\mathrm{tot}}(3^-_1)$ [ps] & $v\tau(3^-_1)$ [$\mu$m] & $\tau(2^+_1)$ / $\tau(2^+_2)$ [ps] & $\tau(4^+_1)$ [ps] \\
+\midrule
+Axial Gogny D1S SCCM \cite{Robledo2011} & $2.26$ & $551.00$ & $74.28$ & $906.3$ & -- & -- \\
+$^{40}\mathrm{Ca}$ NN+2n3n Triaxial GCM & $6.05$ & $1472.10$ & $27.80$ & $339.2$ & -- & -- \\
+$\mathrm{OSp}(176|24)$ Soloviev QPM & $8.41$ & $2046.30$ & $20.00$ & $244.0$ & -- & -- \\
+$^{40}\mathrm{Ca}$ 3D AMP+GCM \texttt{std} $(1.5,0.5)$ & $10.46$ & $2544.98$ & $16.08$ & $196.2$ & $4.012$ / $4.983$ & $0.858$ \\
+$^{40}\mathrm{Ca}$ 3D AMP+GCM \texttt{LOI} $(1.7,0.7)$ & $15.66$ & $3810.11$ & $10.74$ & $131.1$ & $2.858$ / $3.551$ & $0.612$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Complementary 3D many-body checks corroborate both the isospin-breaking and triaxial-flip predictions (\texttt{ge64\_\allowbreak 3minus\_\allowbreak lifetime\_\allowbreak e1m2\_\allowbreak isospin\_\allowbreak gb10.jl} and \texttt{as66\_\allowbreak odd\_\allowbreak odd\_\allowbreak cranked\_\allowbreak axis\_\allowbreak flip\_\allowbreak gb10.jl}): symmetrizing all $60$ $m$-scheme $^{40}\mathrm{Ca}$-core orbitals and interactions extinguishes $B(E1;3^-_1\to 2^+_1)$ to $2.54\times 10^{-33}\,e^2\mathrm{fm}^2$ (Wigner reverse-projection check $2.67\times 10^{-16}$), while full Coulomb-broken 3D AMP+GCM yields $B(E3) = 11.371$\,W.u.\ and direct $0\hbar\omega$ $B(M2) = 0.1812$\,W.u.\ ($0.1282$\,W.u.\ at $0.7 g_s$) alongside an unscreened $0\hbar\omega$ $B(E1)=95.915$\,mW.u.\ demonstrating the need for $T=1$ GDR dynamical screening. Meanwhile, self-consistent 3D cranked Grassmannian HF across $\hbar\omega = 0.0\text{--}0.8$\,MeV confirms intermediate-axis rotation in $^{64}\mathrm{Ge}$ ($\gamma_{\mathrm{Lund}} = -19.72^\circ \to -16.71^\circ$ for $\hbar\omega \le 0.6$\,MeV) and an immediate short-axis flip in $(\pi g_{9/2}\otimes\nu g_{9/2})_{I=9,T=0}$-blocked $^{66}\mathrm{As}$ ($\gamma_{\mathrm{Lund}} = +28.43^\circ \to +30.11^\circ$, $\Delta\gamma_{\mathrm{Lund}} = +46.82^\circ$, $B(E2;{}^{66}\mathrm{As})/B(E2;{}^{64}\mathrm{Ge}) = 0.5282$, GB10 CRT commutator error $4.75\times 10^{-17}$).
+
+\paragraph{Dikin--Schur Constrained PES \& Coupled \texttt{CCFULL}--\texttt{GEMINI++} AGATA Plunger Simulation.}
+In constrained $(N, Q_{20}, Q_{22}, Q_{30})$ $^{64}\mathrm{Ge}$ potential-energy sweeps (\texttt{ge64\_\allowbreak live\_\allowbreak dikin\_\allowbreak pdhg\_\allowbreak pes\_\allowbreak gb10.jl}, $11.14$\,s), matching the logit primal--dual metric to the exact BKM divided-difference weight $\kappa_{ab} = (f_a - f_b)/(\theta_a - \theta_b)$ and harmonic Log-Det reciprocal (formalized in \texttt{InfoGeometry.\allowbreak Analysis.\allowbreak DikinWeylBoundedness}) achieves $0.00\times 10^0$ Legendre--Dikin isometry error on live $N=60$ KMS states (vs.\ $2.32\times 10^{15}$ distortion for the naive additive inverse), renders the $4\times 4$ Schur-preconditioned constraint Jacobian dimensionless ($\|\Sigma^{1/2} K \mathcal{G}_R^{-1/2}\|^2/\sigma_0 = 1.000000000000$ across a $25.15\times$ operator-norm spread), and converges \texttt{Spherical}, \texttt{Prolate}, \texttt{Triaxial}, and \texttt{Triax+Oct} points in $20/28/35/41$~iterations (warm-started $37$~iterations, $\|r\|_\infty \le 2.84\times 10^{-14}$, KKT residual $\le 8.51\times 10^{-11}$) with zero quadratic-spring bias (vs.\ $300$~iterations leaving $\|r\|_\infty = 23.6$ at $c=0.05$ and $7.62$ at $c=2.00$). Linking \texttt{CCFULL} ($^{32}\mathrm{S}+{}^{40}\mathrm{Ca}$ at $E_{\mathrm{cm}}=66.11$\,MeV, $\sigma_{\mathrm{fus}}=836.15$\,mb, $\langle\ell\rangle=25.61\,\hbar$) into $1{,}000{,}000$ Monte Carlo \texttt{GEMINI++} evaporation cascades across $10$ Cortex-X925 worker processes (\texttt{agata\_\allowbreak cascade\_\allowbreak master\_\allowbreak gb10.jl}, $444.24$\,s, $95$ live $^{64}\mathrm{Ge}$ recoils) reproduces the $^{64}\mathrm{Ge}$ recoil cone ($\langle v_z\rangle = 12.312\,\mu\mathrm{m/ps}$, $\theta_{\mathrm{rms}}=7.45^\circ$, AGATA $35^\circ/145^\circ$ Doppler shifts $+70.02\pm 10.58$\,keV / $-69.15\pm 10.02$\,keV), quantifies the $492.0\times$ NEDA $1n$-veto contrast ($^{65}\mathrm{Ge}$ $39.082$\,mb vs.\ $^{64}\mathrm{Ge}$ $0.079$\,mb), and predicts the 3D-integrated Plunger shifted fractions $R_{\mathrm{shift}} = I_s/(I_s+I_u)$ in Table~\ref{tab:agata_plunger_doppler} and Fig.~\ref{fig:agata_plunger_doppler}.
+
+\begin{table}[htbp]
+\centering
+\caption{3D \texttt{GEMINI++}-integrated AGATA Plunger shifted fractions $R_{\mathrm{shift}} = I_s/(I_s+I_u)$ for the $2068$\,keV ($3^-_1 \to 2^+_1$) $^{64}\mathrm{Ge}$ transition ($10^6$ MC cascades, $N=95$ live $^{64}\mathrm{Ge}$ recoils, \texttt{agata\_cascade\_master\_report.txt}).}
+\label{tab:agata_plunger_doppler}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Structure Model & $\tau(3^-_1)$ [ps] & $d=90\,\mu\mathrm{m}$ ($7.3$\,ps) & $d=500\,\mu\mathrm{m}$ ($41$\,ps) & $d=1300\,\mu\mathrm{m}$ ($106$\,ps) \\
+\midrule
+Axial Gogny D1S ($2.26$\,W.u.) \cite{Robledo2011} & $74.28$ & $9.53\%$  & $42.54\%$ & $76.03\%$ \\
+$\mathrm{OSp}(176|24)$ Soloviev QPM ($8.41$\,W.u.) & $20.00$ & $31.00\%$ & $86.86\%$ & $99.41\%$ \\
+$^{40}\mathrm{Ca}$ 3D AMP+GCM \texttt{std} ($10.46$\,W.u.) & $16.08$ & $36.94\%$ & $91.90\%$ & $99.82\%$ \\
+$^{40}\mathrm{Ca}$ 3D AMP+GCM \texttt{LOI} ($15.66$\,W.u.) & $10.74$ & $49.78\%$ & $97.58\%$ & $99.99\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_agata_plunger_doppler.pdf}
+  \caption{Predicted AGATA forward-ring ($\theta = 35^\circ$, unshifted $2068$\,keV vs.\ non-parametric event-by-event 3D \texttt{GEMINI++}-convolved Doppler-shifted peak at $+70.02 \pm 10.58$\,keV from $N=95$ live $^{64}\mathrm{Ge}$ recoils in $10^6$ cascades) plunger lineshapes for the $3^-_1 \to 2^+_1$ transition in $^{64}\mathrm{Ge}$ across target-to-stopper distances $d \in \{90, 500, 1300\}\,\mu\mathrm{m}$, resolving Axial Gogny D1S ($74.28$\,ps) cleanly from $\mathrm{OSp}(176|24)$ Soloviev QPM ($20.00$\,ps) and $^{40}\mathrm{Ca}$-core 3D AMP+GCM ($10.74\text{--}16.08$\,ps).}
+  \label{fig:agata_plunger_doppler}
+\end{figure}
+
+\paragraph{In-Situ 3D Sinkhorn Calibration \& 4D Blaugrund--Petkov--Tonev Doppler Tomography.}
+Formalized in native Lean~4 (\texttt{InfoGeometry.\allowbreak Physics.\allowbreak BlaugrundTonevDopplerTomographyBridge} and \texttt{InfoGeometry.\allowbreak Nuclear.\allowbreak BlaugrundDDCMTimeResolvedTomography}), we lift limited-angle AGATA Doppler lineshapes into a model-independent recoil-velocity and decay-time reconstruction across the missing beam-pipe cones ($[0,25^\circ)\cup(155^\circ,180^\circ]$). First, in \texttt{agata\_\allowbreak doppler\_\allowbreak sinkhorn\_\allowbreak tomography\_\allowbreak gb10.jl} ($1.21$\,s), symmetric KL/Sinkhorn scaling on a stopped $4^+\to 2^+\to 0^+$ coincidence matrix across $168$ AGATA pixels ($\varepsilon_d \in [0.533, 1.467]$) recovers $\hat{\varepsilon}_d$ to $\max_{\mathrm{rel}} = 1.35\times 10^{-14}$ while preserving the $25^\circ/155^\circ$ relativistic solid-angle boost ($1.1588$ vs.\ analytical $1.1610$, whereas naive in-flight flat-fielding collapses it to $1.0000$); $400$-iteration non-negative Bregman/Richardson--Lucy Radon inversion then reconstructs the live $^{64}\mathrm{Ge}$ cloud at $\langle v_z\rangle = 12.184\,\mu\mathrm{m/ps}$, $\langle v/c\rangle = 4.117\%$, and $\theta_{\mathrm{rms}} = 9.26^\circ$ ($L^1_{\mathrm{rel}} = 0.0080$, mass conservation error $3.90\times 10^{-16}$), while \texttt{agata\_\allowbreak doppler\_\allowbreak radon\_\allowbreak sinkhorn\_\allowbreak gb10.jl} ($3.41$\,s) maintains $0.209\%$ $\langle v_z\rangle$ accuracy even under $25\%$ uncorrelated Compton background at $2\times 10^5$ counts. Second, folding exact ZBL+LSS/Bethe stopping (\texttt{agata\_\allowbreak srim\_\allowbreak dsam\_\allowbreak euclides\_\allowbreak gb10.jl}, flagging $93.4\%$ punch-through at $5.0\,\mathrm{mg/cm}^2$ Au vs.\ $100.0\%$ stopping at $\ge 15.0\,\mathrm{mg/cm}^2$ Au and $12.9\%$ velocity loss in $1.0\,\mathrm{mg/cm}^2$ $^{40}\mathrm{Ca}$) together with the $9$-point \texttt{CCFULL + TALYS-2.2} excitation-function scan (\texttt{agata\_\allowbreak excitation\_\allowbreak fom\_\allowbreak scan\_\allowbreak gb10.jl}, Figure~\ref{fig:agata_excitation_fom}) into 4D causal-cone ($v_2 \le v_1$) Poisson--Bregman inversion (\texttt{agata\_\allowbreak 4d\_\allowbreak blaugrund\_\allowbreak ddcm\_\allowbreak tomography\_\allowbreak gb10.jl}, $1.22$\,s, Figure~\ref{fig:agata_4d_blaugrund_ddcm}) extracts $f(\beta_1,\beta_2)$ from $200{,}000$ coincidence events ($747\text{ keV}\to 1170\text{ keV}$ incl.\ $20\%$ Compton BG) and pushes it through the Blaugrund CSDA clock~\cite{Blaugrund1966} and Petkov--Tonev--Goutev DDCM~\cite{Petkov2013,Petkov2019} to recover $^{64}\mathrm{Ge}\ 4^+_1$ $\hat{\tau}_2 = 0.5940\text{--}0.6277$\,ps ($2.6\text{--}2.9\%$ error vs.\ $0.612$\,ps; $0.6137$\,ps / $0.28\%$ under two-layer $^{40}\mathrm{Ca}+{}^{197}\mathrm{Au}$ target-depth folding), eliminating the $+40.8\%$ ($\tau_{\mathrm{eff}}=0.862$\,ps) ungated $\tau_1$ feeding bias.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_agata_excitation_fom.pdf}
+  \caption{Nine-point \texttt{CCFULL + TALYS-2.2} beam-energy excitation-function scan ($105\text{--}145$\,MeV): (a) $^{64}\mathrm{Ge}$ ($2\alpha$) yield vs.\ $^{66}\mathrm{Ge}$ ($1\alpha 2p$) minimum at $125$\,MeV and $^{65}\mathrm{Ga}$/$^{62}\mathrm{Zn}$ background channels; (b) normalized low-spin Plunger FoM and $\mathrm{FoM}_{\mathrm{RDDS}}$ alongside mean compound spin $\langle\ell\rangle/35\,\hbar$.}
+  \label{fig:agata_excitation_fom}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_agata_4d_blaugrund_ddcm.pdf}
+  \caption{Time-resolved 4D $\gamma_1\text{--}\gamma_2$ Doppler tomography ($747\text{ keV}\to 1170\text{ keV}$ in $^{197}\mathrm{Au}$, $200{,}000$ counts incl.\ $20\%$ Compton BG): (a) causal-cone ($\beta_2 \le \beta_1$) non-negative Poisson--Bregman velocity distribution; (b) semi-log Blaugrund--DDCM pushforward $P(\Delta t)$ eliminating the $+40.8\%$ ungated $\tau_1$ feeding bias.}
+  \label{fig:agata_4d_blaugrund_ddcm}
+\end{figure}
+
+\paragraph{Super-Grassmannian Mirror Isospin Breaking, Kato Overlap Bounds, \& Drazin-CM FAM Validation ($A=31, 47, 66$).}
+Formalized in native Lean~4 across \texttt{InfoGeometry.\allowbreak Nuclear.\allowbreak MirrorIsospinBreakingDrazinE1Bridge}, \texttt{InfoGeometry.\allowbreak Nuclear.\allowbreak MirrorIsospinTransitionAsymmetry}, \texttt{InfoGeometry.\allowbreak SuperGrassmannian.\allowbreak FiveGradedSuperGrassmannianMirrorISB}, \texttt{InfoGeometry.\allowbreak SuperGrassmannian.\allowbreak SuperMetriplecticMirrorInvolutionBridge}, and \texttt{InfoGeometry.\allowbreak SuperGrassmannian.\allowbreak SuperMetriplecticMirrorM1AndMEDBridge}, exact mirror symmetry is encoded as invariance $T R_- T = R_+$ on the $5$-graded Nambu super-Grassmannian, so every mirror-even ($\mathrm{CED}$, $\Delta\langle r^2\rangle$, $\mathrm{MED}_J$) and pure-isovector mirror-odd ($\langle M_{\mathrm{IV}}, R_+\rangle_F + \langle M_{\mathrm{IV}}, R_-\rangle_F$) isospin-breaking observable is rigorously bounded by the Morrison--Kaufman Cauchy--Schwarz inequality $|\Delta\langle O\rangle|^2 \le \|O\|_F^2\,\mathrm{Tr}(\Upsilon_T)$ against the Kato overlap $\Upsilon_T = (R_+ - T R_- T)^2$. Evaluated on GB10 (\texttt{mirror\_\allowbreak isb\_\allowbreak fam\_\allowbreak drazin\_\allowbreak gb10.jl}, $37.92$\,s) using self-consistent NL3+TMR RHB states ($\|R^2-R\|_F \le 3.5\times 10^{-15}$) and squared Drazin--Schulz CM-projected $1^-$ FAM ($\|\Pi_{\mathrm{phys}} X_{\mathrm{cm}}\|/\|X_{\mathrm{cm}}\| \le 5.4\times 10^{-14}$, $\alpha_D$ agreement $\le 2.3\times 10^{-15}$): (i) for $A=31$ ($^{31}\mathrm{S}/^{31}\mathrm{P}$), Coulomb proton radial swelling ($\delta r_p = 0.07691$\,fm, $\mathrm{CED}=5.8601$\,MeV) yields $\mathrm{Tr}(\Upsilon_T^{\mathrm{Nambu}})=0.14556$ ($\mathrm{Tr}(\Upsilon_T^\rho)=0.03737$), $R(\alpha_D)=1.09120$ ($|M_0/M_1|=0.0218$), $|\Delta\langle r^2\rangle|=1.5890\le 1011.79\,\mathrm{fm}^2$, and $|\sum M_{\mathrm{IV}}(r^2)|=8.6536\,\mathrm{fm}^2$ ($\mathrm{CS}=0.0086$); (ii) for $A=47$ ($^{47}\mathrm{Cr}/^{47}\mathrm{V}$), $\mathrm{CED}=8.1383$\,MeV and $\delta r_p = 0.04203$\,fm give the bare-proton radial $E2$ boost $(r_{p,\mathrm{Cr}}^2/r_{p,\mathrm{V}}^2)^2 = 1.04886$ alongside $\mathrm{Tr}(\Upsilon_T^{\mathrm{Nambu}})=0.17818$ ($|\Delta\langle r^2\rangle|=2.1706\le 1469.89\,\mathrm{fm}^2$, $|\sum M_{\mathrm{IV}}(r^2)|=17.6614\,\mathrm{fm}^2$); and (iii) for the $A=66$ AGATA cascade pair ($^{66}\mathrm{Se}/^{66}\mathrm{Ge}$), $\mathrm{CED}=17.0920$\,MeV, $\delta r_p = 0.04622$\,fm, $\mathrm{Tr}(\Upsilon_T^{\mathrm{Nambu}})=1.85306$ ($\mathrm{Tr}(\Upsilon_T^\rho)=0.45260$), $R(\alpha_D)=1.10519$ ($|M_0/M_1|=0.0250$), $|\Delta\langle r^2\rangle|=0.9660\le 4529.88\,\mathrm{fm}^2$, and $|\sum M_{\mathrm{IV}}(r^2)|=33.8640\,\mathrm{fm}^2$ ($\mathrm{CS}=0.0075$). Crucially, via $\mathrm{Tr}(\Upsilon_T^{\mathrm{Nambu}}) = 2\,\mathrm{Tr}((\Delta\rho)^2) + 2\,\mathrm{Tr}(|\Delta\kappa|^2)$, the anomalous pairing channel carries $48.7\%$ ($A=31$), $32.9\%$ ($A=47$), and $51.2\%$ ($A=66$) of the total Bogoliubov--Grassmannian mirror displacement---a contribution invisible to unpaired Hartree--Fock density comparisons.
+
+\paragraph{$5$-Graded Charge-Exchange Closure \& $^{76}\mathrm{Ge} \to {}^{76}\mathrm{As} \to {}^{76}\mathrm{Se}$ Double-Beta Decay ($2\nu\beta\beta$ / $0\nu\beta\beta$).}
+Moving $12$ mass units up the $Z=32\text{--}34$ chain extends the same $5$-graded \texttt{TripotentFrame} transfer algebra to weak Gamow--Teller double-beta decay, formalized in \texttt{InfoGeometry.\allowbreak Nuclear.\allowbreak Ge76DoubleBetaDecayGamowTeller} (\texttt{double\_\allowbreak beta\_\allowbreak 2nu\_\allowbreak composition}, \texttt{ikeda\_\allowbreak sum\_\allowbreak rule\_\allowbreak antisym}, \texttt{neutrinoless\_\allowbreak matrix\_\allowbreak element\_\allowbreak pure\_\allowbreak gradeM2}). Anchored directly to NL3+TMR RHB vacua ($^{76}\mathrm{Ge}$: $E=-655.774$\,MeV, $r_{\mathrm{ch}}=4.0428$\,fm; $^{76}\mathrm{Se}$: $E=-655.480$\,MeV, $r_{\mathrm{ch}}=4.0969$\,fm), \texttt{ge76\_\allowbreak double\_\allowbreak beta\_\allowbreak decay\_\allowbreak gmt\_\allowbreak gb10.jl} ($4.88$\,s) verifies the exact $\dim=300$ pn-QRPA Ikeda sum rules ($\Delta S = 36.0$ for $^{76}\mathrm{Ge}$, $24.0$ for $^{76}\mathrm{Se}$, err $\le 3.55\times 10^{-14}$), sequential \texttt{gradeP1}/\texttt{gradeM1} $\to$ \texttt{gradeP2}/\texttt{gradeM2} closure ($0.000\times 10^0$ at $\lambda=0$, $2.22\times 10^{-16}$), $M^{2\nu}_{\mathrm{GT}} = 0.24291$ ($m_e$-scaled, $|M^{2\nu}_{\mathrm{F}}|=0$), and the LEGEND-target $0\nu\beta\beta$ matrix elements summarized in Table~\ref{tab:ge76_double_beta}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{$^{76}\mathrm{Ge} \to {}^{76}\mathrm{As} \to {}^{76}\mathrm{Se}$ double-beta decay benchmark (\texttt{ge76\_\allowbreak double\_\allowbreak beta\_\allowbreak decay\_\allowbreak gmt\_\allowbreak gb10.jl}, $4.88$\,s on GB10) anchored to NL3+TMR RHB + $\dim=300$ pn-QRPA.}
+  \label{tab:ge76_double_beta}
+  \begin{tabular}{@{}lccl@{}}
+    \toprule
+    Observable / Invariant & Value & Reference / Exact Law & Notes \\
+    \midrule
+    pn-QRPA Ikeda $\Delta S(^{76}\mathrm{Ge})$ & $36.0000000000$ & $3(N-Z)=36$ & err $=3.55\times 10^{-14}$ \\
+    pn-QRPA Ikeda $\Delta S(^{76}\mathrm{Se})$ & $24.0000000000$ & $3(N-Z)=24$ & err $=1.78\times 10^{-14}$ \\
+    $\mathtt{gradeP1}\cdot P_0\cdot\mathtt{gradeP1} = \mathtt{gradeP2}$ & $0.000\times 10^0$ & $2.22\times 10^{-16}$ ($\lambda\to 0$) & $M_{\mathrm{int}}=25$ $1^+_m$ \\
+    $M^{2\nu}_{\mathrm{GT}}$ ($m_e$-scaled) & $0.24291$ & $|M^{2\nu}_{\mathrm{F}}|=0.00\times 10^0$ & $T_i=6\neq T_f=4$ \\
+    $M^{0\nu}_{\mathrm{GT}}$ / $M^{0\nu}_{\mathrm{F}}$ / $M^{0\nu}_{\mathrm{T}}$ & $2.8752$ / $-1.2474$ / $-0.0080$ & $F/\mathrm{GT}=-0.434$ & $\langle H_{\mathrm{GT}}\rangle = 0.6577$ \\
+    $M^{0\nu}(g_A=1.27)$ & $3.6406$ & $T_{1/2}^{0\nu}=1.4244\times 10^{28}$\,yr & $m_{\beta\beta}=0.015$\,eV \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{A finite Souriau catalogue from converged triaxial RHB configurations}
+
+We evaluate the finite Souriau log-sum-exp construction on two converged three-dimensional NL3+TMR configurations of $^{64}\mathrm{Ge}$ produced by the repository's triaxial RHB solver: the spherical point and the constrained point $(\beta_2,\gamma)=(0.22,30^\circ)$. Each configuration is passed through the cranked solver, and the six charges are read from its result record in the order $(E_{\mathrm{crank}},J_x,J_y,J_z,Z,N)$. We use unit multiplicity because the solver does not return state degeneracies. At $T=1.2$\,MeV, $\omega_z=0.02$\,MeV/$\hbar$, and $\mu_p=\mu_n=0$, the finite catalogue has $Z_{\mathrm{cat}}=\sum_i \exp[-\beta(E_i-\boldsymbol{\omega}\cdot\mathbf{J}_i-\mu_pZ_i-\mu_nN_i)]$ and $\Phi_{\mathrm{cat}}=\ln Z_{\mathrm{cat}}$. The catalogue means, covariance, and entropy are computed with the two configurations held fixed. This is a finite-catalogue calculation, not a full many-body trace or a self-consistent finite-temperature RHB response. The derivatives do not include changes in the RHB solutions as the controls vary, and the calculation does not assert that its mean charge lies on a coadjoint orbit.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Solver-backed finite Souriau catalogue for two converged $^{64}\mathrm{Ge}$ NL3+TMR RHB configurations. The reported thermodynamic quantities refer only to this unit-multiplicity, fixed two-entry catalogue.}
+  \label{tab:souriau64ge_catalogue}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Catalogue / control & Value \\
+    \midrule
+    Configurations & spherical; $(\beta_2,\gamma)=(0.22,30^\circ)$ \\
+    RHB basis & $N_{\mathrm{sh}}=5$, $N_B=16$, $N_{1d}=20$; CPU \\
+    $T$, $\omega_z$, $\mu_p$, $\mu_n$ & $1.2$\,MeV; $0.02$\,MeV/$\hbar$; $0$; $0$ \\
+    Catalogue size & $2$ \\
+    Massieu potential $\Phi_{\mathrm{cat}}$ & $443.5213438214$ \\
+    Mean cranked energy $\langle E_{\mathrm{crank}}\rangle$ & $-532.1410395911$\,MeV \\
+    Mean angular momentum $\langle J_z\rangle$ & $0.05796610332$\,$\hbar$ \\
+    Catalogue entropy $S_{\mathrm{cat}}$ & $0.06951139374$ \\
+    Legendre identity residual & $-7.4459882704\times 10^{-13}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Erlangen and Souriau--Tomita--Takesaki modular-geometry interpretation}
+
+In the Erlangen and Souriau--Tomita--Takesaki formulation, the symmetry group $G$ and its isotropy subgroup $H$ define the homogeneous state space $G/H$ wherever the group action, stabilizer, and map to the modeled state space are explicitly constructed, with the log-Berezinian potential and modular surprisal inducing the Para-K\"ahler metric, Kirillov--Kostant--Souriau (KKS) symplectic form, and metriplectic flow. This compatibility is formalized in Lean~4 (\texttt{InfoGeometry.\allowbreak Synthesis.\allowbreak ErlangenModularGeometryCompatibility} and \texttt{InfoGeometry.\allowbreak Synthesis.\allowbreak SouriauPotentialMetricKKSFlowCompatibility}) and cross-checked on finite matrix models in \texttt{CoordinateFreeMetriplecticSouriau.jl} (\texttt{verify\_\allowbreak erlangen\_\allowbreak modular\_\allowbreak geometry}, $141/141$ unit assertions; $6032/6032$ across \texttt{GROUP=unit}). Table~\ref{tab:erlangen_modular_dictionary} separates the representation-level claims proved in those models from their nucleus-specific solver realizations.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Interpretation table separating representation-level claims (verified in Lean~4 and finite-matrix Julia checks) from nucleus-specific / solver realizations.}
+  \label{tab:erlangen_modular_dictionary}
+  \footnotesize
+  \begin{tabular}{@{}p{0.22\textwidth}p{0.39\textwidth}p{0.34\textwidth}@{}}
+    \toprule
+    Object & Representation-Level Claim (Verified Model) & Nucleus-Specific / Solver Realization (Scope) \\
+    \midrule
+    1. Berezinian $-\ln\mathrm{Ber}(M)$ &
+    With block ordering $A$ fermionic and $D$ bosonic, $-\ln\mathrm{Ber}(M) = -\ln\det(A-BD^{-1}C) + \ln\det D$ satisfies bosonic/fermionic splitting and multiplicative-to-additive cocycle additivity (reversing the even/odd block order flips the overall sign). &
+    $-\ln\det[R(I-R)]$ acts as the fermionic Pauli barrier and $\ln\det D$ as the bosonic Gaussian fluctuation determinant; applying this to a specific nucleus requires invertible RHB/phonon blocks. \\
+    2. State space $G/H$ &
+    Defined only where the group action (e.g.\ conjugation $g J g^{-1}$), isotropy subgroup $H = \mathrm{Stab}_G(J)$, and map onto the modeled Grassmannian/K\"ahler density manifold are explicit. &
+    Parameterizes RHB shape/pairing manifolds $(\beta_2,\gamma,\Delta)$ when an explicit RHB-to-representation embedding and stabilizer hypotheses are supplied. \\
+    3. Metriplectic geometry &
+    Separates the KKS reversible symplectic term (driven by $H$ via \texttt{kksForm}) from the Onsager dissipative metric term (driven by $L$); para-K\"ahler compatibility holds under explicit \texttt{ParaKahlerDatum} anti-compatibility and \texttt{kksForm}~$=$~\texttt{paraBerryTwoForm} pullback hypotheses. &
+    Reversible cranking/precession vs.\ dissipative relaxation toward thermal equilibrium; constructing $(K,J,H,L)$ from triaxial RHB data for a given nucleus remains an explicit model input. \\
+    4. $5$-grading $\bigoplus_{k=-2}^{+2}\mathfrak{g}_k$ &
+    $\mathfrak{g}_0$ contains intrinsic $(H,\mathbf{J},N_p,N_n)$ and $\mathfrak{g}_{\pm 1}$ single-step odd generators; finite-shell $\mathfrak{g}_{\pm 2}$ pair operators are strictly distinct from macroscopic Super-Poincar\'e translations $P_\mu = \frac{1}{2}\{Q,\bar{Q}\}\in\mathfrak{g}_{+2}$ (with $H\in\mathfrak{g}_0 \neq P_0$). &
+    Intrinsic realization models $T=1, J=0$ Cooper-pair transfer ($c^\dagger c^\dagger, cc$), whereas the macroscopic Super-Poincar\'e realization yields $P^2=M_{\mathrm{inv}}^2$ and $W^2=-M_{\mathrm{inv}}^2 J(J+1)$. \\
+    5. Drazin split $Q_{\mathrm{rad}} = I - P_{\mathrm{core}}$ &
+    Complementary projectors ($P_{\mathrm{core}} Q_{\mathrm{rad}} = 0$, $P_{\mathrm{core}}^2 = P_{\mathrm{core}}$) proving algebraic block decoupling and zero off-diagonal cross-block leakage ($Q_{\mathrm{rad}}\cdot\mathrm{field}=0$), mirroring $J_A^2 = -P_A \iff J_{AB}J_{BA}=0$. &
+    In the verified model, restricts evolution to $\mathrm{im}(P_{\mathrm{core}})$; no physical interpretation beyond this algebraic decoupling is claimed without an explicit RHB continuum/zero-mode identification. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Five structural conventions govern Table~\ref{tab:erlangen_modular_dictionary}:
+\begin{enumerate}
+  \item \textbf{Berezinian block ordering and sign:} Assigning $A$ to the fermionic block and $D$ to the bosonic block fixes $\Phi_0 = -\ln\mathrm{Ber}(M) = -\ln\det(A - B D^{-1} C) + \ln\det D$; placing the even/bosonic block in $A$ and the odd/fermionic block in $D$ reverses the sign.
+  \item \textbf{Explicit $G/H$ scope:} The homogeneous-space identification applies only where the group action, isotropy subgroup $H$, and map to the modeled state space are explicitly constructed.
+  \item \textbf{KKS vs.\ Onsager metriplectic split:} The reversible KKS term (\texttt{kksForm}, generated by $H$) and the dissipative Onsager term (generated by $L$) are kept distinct, with para-K\"ahler compatibility holding under the explicit \texttt{ParaKahlerDatum} anti-compatibility and pullback hypotheses.
+  \item \textbf{Two realizations of $\mathfrak{g}_{\pm 2}$:} Valence-shell pair operators in $\mathfrak{g}_{\pm 2}$ ($c^\dagger c^\dagger, c c$) are kept strictly distinct from macroscopic Super-Poincar\'e translations $P_\mu \in \mathfrak{g}_{+2}$ (and $H\in\mathfrak{g}_0$ is never identified with $P_0$).
+  \item \textbf{Algebraic Drazin decoupling:} $Q_{\mathrm{rad}} = I - P_{\mathrm{core}}$ establishes exact algebraic decoupling ($P_{\mathrm{core}} Q_{\mathrm{rad}} = 0$ and zero cross-block leakage into $Q_{\mathrm{rad}}$) within the verified model, without assigning a physical interpretation beyond that model.
+\end{enumerate}
+
+\subsection{Time-Odd \texorpdfstring{$^{72}\mathrm{Kr}$}{72Kr} Cranking Crossing and Majorana Constellation Diagnostics}
+With mandatory time-odd vector-meson channels active (\texttt{use\_time\_odd\_omega=true}, \texttt{max\_iter=80}, $N_{\mathrm{sh}}=5$, $N_B=16$, $N_{1d}=20$), the cranked \texttt{TriaxialNL3RHB} sweep (\texttt{rhb\_full\_spin\_band\_sweep.jl}, $308/308$ assertions passed in $8\mathrm{m}51.2\mathrm{s}$) resolves the $^{72}\mathrm{Kr}$ prolate-$x$ ($Z=N=36$, $\beta_2=0.30$, $\gamma=0^\circ$) branch crossing at $|\omega| = 0.30$\,MeV/$\hbar$, where $|J|$ jumps $2.3686 \to 15.9602\,\hbar$ (discrete finite-difference secant $\mathcal{J}^{(2)} = \Delta|J|/\Delta|\omega| = 135.917\,\hbar^2/\mathrm{MeV}$ across $(0.20, 0.30)$, not a smooth single-branch derivative) alongside a $4.78\times$ rise in $|V_{\mathrm{odd}}|$ ($10.3 \to 49.2$) while preserving $d\mathcal{R} = 0.0\times 10^0$ and $\mathrm{SO}(3)$ residual $1.4\times 10^{-14}$ (Table~\ref{tab:kr72_backbending}). Across the same crossing, the $J=2$ root constellation $\{\mathbf{n}_a\}_{a=1}^4 \subset S^2$ (\texttt{kr72\_backbending\_majorana\_report.txt}) shifts its mobile root pair from near-polar latitudes ($n_y = -0.129$ at $|\omega|=0.20$) toward the equator ($n_y = -0.869$ at $|\omega|=0.30$, reaching $n_z=0$ at $|\omega|\ge 0.65$), while the Ozaki-II / Schur--Sylvester Drazin and Souriau unit suites pass \texttt{ozaki\_iterative\_drazin\_tests.jl} ($911/911$), \texttt{drazin\_schur\_qrpa\_tests.jl} ($219/219$), \texttt{goldstone\_thouless\_valatin\_tests.jl} ($594/594$), and \texttt{coordinate\_free\_metriplectic\_souriau\_tests.jl} ($2308/2308$).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Observed $^{72}\mathrm{Kr}$ prolate-$x$ \texttt{TriaxialNL3RHB} cranking sweep (\texttt{use\_time\_odd\_omega=true}, \texttt{max\_iter=80}). Here $\mathcal{J}^{(2)} = \Delta|J|/\Delta|\omega|$ denotes the discrete finite-difference secant (spanning a branch jump at $|\omega|=0.30$), and $T_1, T_2, T_3$ are the spherical-design tensor norms of the $J=2$ root constellation $\{\mathbf{n}_a\}_{a=1}^4 \subset S^2$ (product moment map on $(S^2)^4$, distinct from the Fubini--Study moment map).}
+  \label{tab:kr72_backbending}
+  \footnotesize
+  \begin{tabular}{@{}cccccccccc@{}}
+    \toprule
+    $|\omega|$ (MeV/$\hbar$) & $E_{\mathrm{crank}}$ (MeV) & $|J|$ ($\hbar$) & $\mathcal{J}^{(2)}$ & $|V_{\mathrm{odd}}|$ & $d\mathcal{R}$ & $\mathrm{SO}(3)$ res. & $T_1$ & $T_2$ & $T_3$ \\
+    \midrule
+    $0.00$ & $-588.393$ & $0.0000$  & $0.000$   & $1.78\times 10^{-14}$ & $0.0$ & $1.4\times 10^{-14}$ & $0.0000$ & $3.2660$ & $0.0000$ \\
+    $0.10$ & $-588.314$ & $1.0418$  & $10.418$  & $4.73\times 10^{0}$   & $0.0$ & $1.4\times 10^{-14}$ & $0.1134$ & $3.2581$ & $0.1958$ \\
+    $0.20$ & $-588.038$ & $2.3686$  & $13.268$  & $1.03\times 10^{1}$   & $0.0$ & $1.4\times 10^{-14}$ & $0.2579$ & $3.2254$ & $0.4392$ \\
+    $0.30$ & $-583.676$ & $15.9602$ & $135.917$ & $4.92\times 10^{1}$   & $0.0$ & $1.4\times 10^{-14}$ & $1.7375$ & $1.7742$ & $1.5048$ \\
+    $0.40$ & $-582.245$ & $17.1622$ & $12.020$  & $5.32\times 10^{1}$   & $0.0$ & $1.4\times 10^{-14}$ & $1.8684$ & $1.6722$ & $1.6818$ \\
+    $0.65$ & $-578.106$ & $19.8208$ & $10.375$  & $6.29\times 10^{1}$   & $0.0$ & $1.4\times 10^{-14}$ & $1.8537$ & $1.3031$ & $1.6555$ \\
+    $1.20$ & $-563.990$ & $27.8363$ & $7.462$   & $8.88\times 10^{1}$   & $0.0$ & $1.4\times 10^{-14}$ & $1.7496$ & $1.1089$ & $1.5162$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+% =========================================================================
+Formalized Ozaki-II CRT arithmetic, Grassmannian spectral bounds, and noncommutative Spectral Peirce metriplectic dynamics transform consumer AI unified-memory hardware (NVIDIA GB10) into a deterministic, machine-checked computational engine capable of resolving fine nuclear correlation, pairing, and octupole-collectivity physics across the $A=64\text{--}80$ structural island (complemented by $^{70}\mathrm{Se}$ triaxial/oblate coexistence separated by $\Delta E_{\mathrm{PNP}}=168$\,keV) and across $^{16}\mathrm{O}$, $^{56}\mathrm{Ni}$, and $^{40}\mathrm{Ca}$ doubly-magic cores. All numerical tables and vector figures in this manuscript are reproduced by the single entry-point driver \texttt{reproduce\_\allowbreak cpc\_\allowbreak tables.sh} alongside \texttt{br80\_\allowbreak 3d\_\allowbreak tac\_\allowbreak chiral.jl}, \texttt{nz\_\allowbreak shape\_\allowbreak coexistence\_\allowbreak sweep.jl}, \texttt{o16\_\allowbreak core\_\allowbreak benchmarks.jl}, \texttt{test\_\allowbreak pin55\_\allowbreak split\_\allowbreak clifford.jl}, the self-contained Julia bundle \texttt{InfoGeometryGe64.jl}, \texttt{unified\_\allowbreak nuclear\_\allowbreak framework.jl}, and \texttt{paper/make\_\allowbreak paper\_\allowbreak figures.py}.
+
+\begin{thebibliography}{32}
+\bibitem{RingSchuck1980} P. Ring, P. Schuck, \emph{The Nuclear Many-Body Problem}, Springer-Verlag, Berlin (1980).
+\bibitem{BlaizotRipka1986} J.-P. Blaizot, G. Ripka, \emph{Quantum Theory of Finite Systems}, MIT Press, Cambridge, MA (1986).
+\bibitem{Iachello1980} F. Iachello, Dynamical supersymmetries in nuclei, \emph{Phys. Rev. Lett.} 44 (1980) 772--775.
+\bibitem{Balantekin1981} A. B. Balantekin, I. Bars, F. Iachello, $\mathrm{U}(6/\Omega)$ supersymmetries in nuclei, \emph{Phys. Rev. Lett.} 47 (1981) 19--23.
+\bibitem{Iachello1987} F. Iachello, A. Arima, \emph{The Interacting Boson Model}, Cambridge University Press, Cambridge (1987).
+\bibitem{Verbaarschot1985} J. J. M. Verbaarschot, H. A. Weidenm\"uller, M. R. Zirnbauer, Grassmann integration in stochastic quantum physics: The compound nucleus, \emph{Phys. Rep.} 129 (1985) 367--438.
+\bibitem{Ozaki2012} K. Ozaki, T. Ogita, S. Oishi, S. M. Rump, Error-free transformations of matrix multiplication by using fast routines of matrix multiplication and its applications, \emph{Numer. Algorithms} 59 (2012) 95--118.
+\bibitem{Morrison1984} P. J. Morrison, Bracket formulation for irreversible classical fields, \emph{Phys. Lett. A} 100 (1984) 423--427.
+\bibitem{Shimizu2019} N. Shimizu, T. Mizusaki, Y. Utsuno, Y. Tsunoda, Thick-restart block Lanczos method for large-scale shell-model calculations, \emph{Comput. Phys. Commun.} 244 (2019) 372--384.
+\bibitem{Stroberg2019} S. R. Stroberg, H. Hergert, S. K. Bogner, J. D. Holt, Nonempirical interactions for the nuclear shell model: An update, \emph{Annu. Rev. Nucl. Part. Sci.} 69 (2019) 307--362.
+\bibitem{Thouless1960} D. J. Thouless, Stability conditions and nuclear rotations in the Hartree--Fock theory, \emph{Nucl. Phys.} 21 (1960) 225--232.
+\bibitem{Onishi1966} N. Onishi, S. Yoshida, Generator coordinate method applied to nuclei in the transition region, \emph{Nucl. Phys.} 80 (1966) 367--376.
+\bibitem{Ennis1991} P. J. Ennis et al., Triaxiality and isospin-forbidden E1 decays in the $N = Z$ nucleus $^{64}\mathrm{Ge}$, \emph{Nucl. Phys. A} 535 (1991) 392--424.
+\bibitem{Petrovici1996} A. Petrovici, K. W. Schmid, A. Faessler, Shape coexistence and shape transition in $N\approx Z$ nuclei from krypton to molybdenum, \emph{Nucl. Phys. A} 605 (1996) 290--300.
+\bibitem{Satula1997} W. Satu\l{}a, R. Wyss, Competition between $T = 0$ and $T = 1$ pairing in proton-rich nuclei, \emph{Phys. Lett. B} 393 (1997) 1--6.
+\bibitem{Goodman1999} A. L. Goodman, Proton-neutron pairing in $Z = N$ nuclei with $A = 76\text{--}96$, \emph{Phys. Rev. C} 60 (1999) 014311.
+\bibitem{Petrovici2000} A. Petrovici, K. W. Schmid, A. Faessler, Microscopic aspects of shape coexistence in $^{72}\mathrm{Kr}$ and $^{74}\mathrm{Kr}$, \emph{Nucl. Phys. A} 665 (2000) 333--350.
+\bibitem{Yamagami2001} M. Yamagami, K. Matsuyanagi, M. Matsuo, Symmetry-unrestricted Skyrme--Hartree--Fock--Bogoliubov calculations for exotic shapes in $N=Z$ nuclei from $^{64}\mathrm{Ge}$ to $^{84}\mathrm{Mo}$, \emph{Nucl. Phys. A} 693 (2001) 579--602.
+\bibitem{Kaneko2002} K. Kaneko, M. Hasegawa, T. Mizusaki, Quadrupole and octupole softness in the even-even $N=Z$ nucleus $^{64}\mathrm{Ge}$, \emph{Phys. Rev. C} 66 (2002) 051306(R).
+\bibitem{Farnea2003} E. Farnea et al., Isospin mixing in the $N=Z$ nucleus $^{64}\mathrm{Ge}$, \emph{Phys. Lett. B} 551 (2003) 56--62.
+\bibitem{Bender2006} M. Bender, P. Bonche, P.-H. Heenen, Shape coexistence in neutron-deficient Kr isotopes, \emph{Phys. Rev. C} 74 (2006) 024312.
+\bibitem{Starosta2007} K. Starosta et al., Shape and structure of $N=Z$ $^{64}\mathrm{Ge}$: Electromagnetic transition rates from the application of the recoil distance method to a knockout reaction, \emph{Phys. Rev. Lett.} 99 (2007) 042503.
+\bibitem{Hinohara2008} N. Hinohara, T. Nakatsukasa, M. Matsuo, K. Matsuyanagi, Microscopic derivation of collective Hamiltonian by means of the ASCC method: Shape mixing in $^{68}\mathrm{Se}$ and $^{72}\mathrm{Kr}$, \emph{Prog. Theor. Phys.} 119 (2008) 59--101.
+\bibitem{Robledo2009} L. M. Robledo, Sign of the overlap of Hartree--Fock--Bogoliubov wave functions, \emph{Phys. Rev. C} 79 (2009) 021302(R).
+\bibitem{Robledo2011} L. M. Robledo, G. F. Bertsch, Global systematics of octupole excitations in even-even nuclei, \emph{Phys. Rev. C} 84 (2011) 054302.
+\bibitem{Bertsch2012} G. F. Bertsch, L. M. Robledo, Symmetry restoration in Hartree--Fock--Bogoliubov based theories, \emph{Phys. Rev. Lett.} 108 (2012) 042505.
+\bibitem{Zuker2015} A. P. Zuker, A. Poves, F. Nowacki, S. M. Lenzi, Nilsson--SU(3) self-consistency in heavy $N=Z$ nuclei, \emph{Phys. Rev. C} 92 (2015) 024320.
+\bibitem{Srivastava2017} P. C. Srivastava, S. \AA{}berg, I. Ragnarsson, Triaxial rotation-axis flip triggered by an isoscalar $np$ pair, \emph{Phys. Rev. C} 95 (2017) 011303(R).
+\bibitem{Blaugrund1966} A. E. Blaugrund, Notes on Doppler-shift lifetime measurements, \emph{Nucl. Phys.} 88 (1966) 501--512.
+\bibitem{Petkov2013} P. Petkov, M. Yavahchova, D. Tonev, N. Goutev, A. Dewald, A new version of the differential decay curve method for Doppler-shift attenuation lifetime measurements, \emph{Nucl. Instrum. Methods Phys. Res. A} 711 (2013) 96--100.
+\bibitem{Petkov2019} P. Petkov, C. M\"uller-Gatermann, On the imprecisions that may be induced when applying the Blaugrund approximation for the analysis of Doppler-shift attenuation lifetime measurements, \emph{Nucl. Instrum. Methods Phys. Res. A} 915 (2019) 40--46.
+\end{thebibliography}
+
+\end{document}

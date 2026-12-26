@@ -1,0 +1,85 @@
+# Declarative v2.0 Nuclear Physics Engine Configuration for 64Ge (Z=32, N=32)
+# Exercises R1 (DD-RMF + NO2B 3N), R2 (Time-Odd + 4N pn-Nambu), R3 (5DCH),
+# R4 (Berggren Gamow Basis), R5 (DWBA + 0nubb Chiral Currents), and R6 (RIPL-3 / ENSDF Export).
+
+[nucleus]
+Z = 32
+N = 32
+A = 64
+symbol = "Ge"
+
+[functional]
+name = "DDPC1"
+N_ho = 10
+pairing = "TMR"
+max_iter = 120
+tol = 1.0e-6
+compute_no2b = true
+no2b_cD = -0.2
+no2b_cE = -0.2
+no2b_Lambda_MeV = 500.0
+
+[time_odd]
+omega_crank = 0.20
+g_to_ome = 0.05
+g_to_rho = 0.02
+g_T1 = 1.10
+g_T0 = 1.40
+
+[collective_5dch]
+beta2_min = 0.05
+beta2_max = 0.45
+n_beta2 = 8
+gamma_min_grid = 5.0
+gamma_max_grid = 55.0
+n_gamma = 7
+beta_min_pes = 0.25
+gamma_min_deg = 26.0
+spins = [0, 2, 4]
+n_states = 3
+
+[berggren]
+V0_MeV = 44.0
+Vso_MeV = 7.0
+R0_fm = 4.30
+a_fm = 0.65
+l = 3
+j2 = 5
+Z_p = 0
+n_per_seg = 12
+theta_ecs = 0.50
+R_max = 15.0
+n_r = 220
+
+[reaction_dwba]
+projectile_in = "d"
+projectile_out = "p"
+E_lab_MeV = 16.0
+l_tr = 3
+j2_tr = 5
+grade = 1
+amplitude = 0.72
+E_bind_MeV = 6.5
+n_nodes = 0
+V0_bind_MeV = 50.0
+Vso_bind_MeV = 6.0
+
+[double_beta]
+g_A = 1.27
+g_V = 1.0
+c_3 = -3.4
+c_4 = 3.4
+c_D = -0.2
+rho_eff_fm3 = 0.11
+g_nu_NN = 0.85
+Lambda_MeV = 500.0
+E_bar_MeV = 9.0
+N_pair = 4.0
+Lambda_sweep = [450.0, 500.0, 600.0]
+
+[export]
+output_dir = "runs/v2_demo"
+prefix = "ge64_v2"
+write_ripl3 = true
+write_ensdf_cards = true
+write_ensdf_csv = true
